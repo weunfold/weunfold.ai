@@ -237,6 +237,7 @@ const SHELL = {
   "site/initiatives/tactu/index.html": { root: "../../", current: "tactu" },
   "site/models/index.html": { root: "../", current: "models" },
   "site/models/zelo/index.html": { root: "../../", current: "zelo" },
+  "site/models/zelo/builders/index.html": { root: "../../../", current: "zelo" },
 };
 const partial = (name) => readFileSync(join(ROOT, "content/partials", name), "utf8").replace(/^<!--[\s\S]*?-->\n/, "");
 const HEADER = { html: partial("header.html"), css: partial("header.css"), head: partial("head.js"), js: partial("header.js"), footer: partial("footer.html"), capacity: partial("capacity.js") };
