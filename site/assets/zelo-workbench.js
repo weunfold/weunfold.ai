@@ -13,6 +13,7 @@
   var wb = document.getElementById("zelo-workbench"); if (!wb) return;
   var API = wb.getAttribute("data-zelo-api") || "/api/zelo/inspect";
   var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PHONE = window.matchMedia("(max-width: 820px)");
   var OFFLINE_KEY = "zelo-live-offline";
   function q(s, r) { return (r || wb).querySelector(s); }
   function qa(s, r) { return Array.prototype.slice.call((r || wb).querySelectorAll(s)); }
@@ -131,6 +132,77 @@
   };
   qa("[data-beat]").forEach(function (b) { el.beats[b.getAttribute("data-beat")] = b; });
 
+  var progress = q("[data-preset-count]"), result = document.createElement("div"), techCount, latencyText;
+
+  function disclosure(className, label) {
+    var details = document.createElement("details"), summary = document.createElement("summary");
+    details.className = className; summary.textContent = label; details.append(summary);
+    return details;
+  }
+  function watchScroll(scroller, frame) {
+    function update() {
+      frame.classList.toggle("can-scroll", scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+      frame.classList.toggle("has-scrolled", scroller.scrollLeft > 1);
+    }
+    scroller.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(scroller);
+    update();
+  }
+  function mobileWorkbench() {
+    var presets = q(".wb-presets"), actions = q(".wb-actions"), right = q(".wb-right");
+    var verdict = q(".wb-verdict"), out = el.out.parentElement, raw = el.raw.parentElement, retry = el.retry;
+    var inputLabel = el.inLabel.parentElement;
+    var jumps = q(".zh-jumps", document), links = q(".zh-links", document), external = qa("a[target]", links);
+    var tech = disclosure("wb-tech", "Pipeline, 7Q triage & legal routing");
+    var latency = disclosure("wb-latency", "Latency");
+    techCount = document.createElement("span"); tech.firstChild.append(techCount);
+    latencyText = document.createElement("span"); latency.firstChild.append(latencyText);
+    var hud = q(".wb-hud"), pipe = q(".wb-pipe"), safety = q(".wb-safety");
+    var telemetry = [pipe, el.bars.parentElement, el.why.parentElement];
+    var moved = [actions, el.sw, el.count, el.meter, raw, safety, hud, inputLabel, progress, verdict, out].concat(telemetry);
+    result.className = "wb-result";
+    var homes = moved.map(function (node) {
+      var marker = document.createComment("");
+      node.before(marker);
+      return marker;
+    });
+    function layout() {
+      if (PHONE.matches) {
+        jumps.append.apply(jumps, external);
+        el.oSub.before(retry);
+        hud.before(latency); latency.append(hud);
+        latency.firstChild.append(progress);
+        right.prepend(result); result.append(verdict, out);
+        result.after(el.meter, tech, raw, safety); tech.append.apply(tech, telemetry);
+        raw.open = false;
+        actions.insertBefore(el.sw, el.edit); wb.append(actions); el.box.prepend(inputLabel);
+        inputLabel.append(el.count);
+        growQuestion();
+      } else {
+        links.prepend.apply(links, external);
+        moved.forEach(function (node, i) { homes[i].after(node); });
+        el.oSub.after(retry);
+        latency.remove(); tech.remove(); result.remove(); raw.open = true;
+        el.qa.style.height = "";
+      }
+    }
+    layout(); PHONE.addEventListener("change", layout);
+    watchScroll(jumps, jumps);
+    watchScroll(presets, presets);
+    new ResizeObserver(growQuestion).observe(el.media);
+  }
+  function growQuestion() {
+    if (!PHONE.matches || !el.qa.clientWidth) return;
+    el.qa.style.height = "0px";
+    el.qa.style.height = (el.qa.scrollHeight + el.qa.offsetHeight - el.qa.clientHeight) + "px";
+  }
+  function revealResult() {
+    if (!PHONE.matches) return;
+    var barHeight = q(".wb-actions").offsetHeight;
+    var block = result.offsetHeight + barHeight + 100 > window.innerHeight ? "start" : "nearest";
+    result.scrollIntoView({ block: block, behavior: REDUCE ? "instant" : "smooth" });
+  }
+
   var S = { preset: "whatsapp", on: true, live: null, running: false, runId: 0, sample: "id", upload: null, safe: "", last: null, rateUntil: 0 };
   try { if (sessionStorage.getItem(OFFLINE_KEY) === "1") S.live = false; } catch (e) {}
 
@@ -145,6 +217,8 @@
   function offlineOrigin() { setOrigin("replay", "Example · not a live call", "Live endpoint not connected yet"); }
   function hud(o) {
     ["ttft", "total", "speed", "mode"].forEach(function (k) { el.hud[k].innerHTML = o[k] == null ? "—" : o[k]; });
+    var total = q(".nw", el.hud.total) || el.hud.total;
+    latencyText.textContent = o.total ? total.textContent : el.hud.mode.textContent;
   }
   function tag(t, live) { return '<span class="tag' + (live ? " live" : "") + '">' + esc(t) + "</span>"; }
   function beat(name, s, v, color) {
@@ -156,6 +230,7 @@
   function setVerdict(text, cls, line, prov) {
     el.vb.className = "vb " + (cls || ""); el.vb.textContent = text;
     el.vline.textContent = line || ""; el.vprov.innerHTML = prov || "&nbsp;";
+    techStatus();
   }
   function setMeter(cls, big, msg) { el.meter.className = "wb-meter" + (cls ? " " + cls : ""); el.meter.innerHTML = "<b>" + esc(big) + "</b><span>" + esc(msg) + "</span>"; }
   function setLaws(domain, color, why) {
@@ -164,6 +239,11 @@
       if (on && color) li.style.setProperty("--law", color); else li.style.removeProperty("--law");
     });
     el.why.textContent = why || " ";
+    techStatus();
+  }
+  function techStatus() {
+    var active = el.laws.filter(function (li) { return li.classList.contains("on"); }).length;
+    techCount.textContent = el.vb.textContent + " · " + active + " / " + el.laws.length;
   }
   function setOut(label, act, actCls, html, plain, accent) {
     el.outlabel.textContent = label; el.act.className = "vt " + (actCls || "v-none"); el.act.textContent = act || "—";
@@ -273,6 +353,7 @@
     el.upimg.hidden = true; el.canvas.hidden = false; drawSample(id);
     el.imgmeta.textContent = "640 × 260 · synthetic, drawn in your browser · same image the vision gate used";
     el.qa.value = SAMPLES[id].q;
+    growQuestion();
   }
   // Alexandria's pre-shrink: ≤ 1024 px on the long edge, white ground, JPEG ≤ 240 KB, before anything leaves the browser
   function compress(file) {
@@ -307,7 +388,7 @@
       S.upload = r; el.upimg.src = r.url; el.upimg.hidden = false; el.canvas.hidden = true;
       el.samples.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
       el.imgmeta.textContent = r.w + " × " + r.h + " · " + r.kb + " KB JPEG · stays in your browser until you run it";
-      el.qa.value = UPLOAD_Q; clearOutput("Your image is ready. Run it to inspect.");
+      el.qa.value = UPLOAD_Q; growQuestion(); clearOutput("Your image is ready. Run it to inspect.");
     }, function (err) { el.imgmeta.textContent = err.message; });
   }
 
@@ -601,8 +682,8 @@
   }
 
   // ---------- run ----------
-  function run() {
-    if (!S.on) { renderOff(); return; }
+  function run(reveal) {
+    if (!S.on) { renderOff(); if (reveal === true) revealResult(); return; }
     if (Date.now() < S.rateUntil) return;
     var id = ++S.runId, p = PRESETS[S.preset], text = el.ta.value.trim();
     if (!p.vision && !text) { setMeter("", "—", "Type something first."); return; }
@@ -675,13 +756,23 @@
     }).then(function () {
       if (id !== S.runId) return;
       S.running = false; if (Date.now() >= S.rateUntil) el.run.disabled = false; scan(false);
+      if (reveal === true) revealResult();
     }, function () { if (id === S.runId) { S.running = false; el.run.disabled = false; scan(false); } });
   }
 
   // ---------- choosing a situation ----------
   function choose(id, autorun) {
     S.preset = id; S.runId++; S.running = false; el.run.disabled = Date.now() < S.rateUntil;
-    el.presets.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-preset") === id ? "true" : "false"); });
+    el.presets.forEach(function (b, index) {
+      var active = b.getAttribute("data-preset") === id;
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+      if (!active) return;
+      progress.textContent = (index + 1) + " / " + el.presets.length;
+      if (PHONE.matches && autorun !== false) {
+        var strip = b.parentElement, left = b.offsetLeft - el.presets[0].offsetLeft;
+        strip.scrollTo({ left: left - (strip.clientWidth - b.offsetWidth) / 2, behavior: REDUCE ? "instant" : "smooth" });
+      }
+    });
     var p = PRESETS[id];
     el.media.hidden = !p.vision; el.count.hidden = !!p.vision;
     if (p.vision) { el.ta.hidden = true; el.view.hidden = true; el.edit.hidden = true; if (!S.upload) selectSample(S.sample); }
@@ -692,12 +783,13 @@
 
   // ---------- events ----------
   el.presets.forEach(function (b) { b.addEventListener("click", function () { choose(b.getAttribute("data-preset")); }); });
-  el.run.addEventListener("click", run);
+  el.run.addEventListener("click", function () { run(true); });
   el.edit.addEventListener("click", function () { showEditor(true); });
   el.view.addEventListener("click", function () { showEditor(true); });
   el.view.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showEditor(true); } });
   el.ta.addEventListener("input", function () { count(); inLabel(); S.runId++; S.running = false; el.run.disabled = Date.now() < S.rateUntil; clearOutput("Edited. Run it to inspect your text."); });
   el.ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } });
+  el.qa.addEventListener("input", growQuestion);
   el.sw.addEventListener("click", function () {
     S.on = !S.on; el.sw.setAttribute("aria-checked", S.on ? "true" : "false");
     if (S.on) run(); else renderOff();
@@ -712,12 +804,61 @@
     var items = Array.prototype.slice.call(e.clipboardData.items || []).filter(function (i) { return /^image\//.test(i.type); });
     if (items.length) { e.preventDefault(); takeFile(items[0].getAsFile()); }
   });
-  el.copy.addEventListener("click", function () {
-    if (!S.safe || !navigator.clipboard) return;
-    navigator.clipboard.writeText(S.safe).then(function () { el.copy.textContent = "Copied"; setTimeout(function () { el.copy.textContent = "Copy safe text"; }, 1400); }, function () {});
-  });
+  function copyButton(button, content) {
+    var original = button.textContent, timer;
+    button.addEventListener("click", function () {
+      var value = content();
+      if (!value || !navigator.clipboard) return;
+      navigator.clipboard.writeText(value).then(function () {
+        clearTimeout(timer); button.textContent = "Copied";
+        timer = setTimeout(function () { button.textContent = original; }, 1400);
+      }, function () {});
+    });
+  }
+  copyButton(el.copy, function () { return S.safe; });
+
+  function mobileEditorial() {
+    var narrow = matchMedia("(max-width: 640px)");
+    qa(".recipe, #limits .panels", document).forEach(function (group) {
+      Array.from(group.children).forEach(function (card, i) {
+        var heading = card.firstElementChild, button = document.createElement("button");
+        button.type = "button"; button.className = "appendix-toggle";
+        button.setAttribute("aria-expanded", String(i === 0));
+        function layout() {
+          if (narrow.matches) {
+            button.append.apply(button, Array.from(heading.childNodes));
+            heading.append(button);
+          } else if (button.parentNode) {
+            button.replaceWith.apply(button, Array.from(button.childNodes));
+          }
+        }
+        button.addEventListener("click", function () {
+          button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") === "false"));
+        });
+        narrow.addEventListener("change", layout); layout();
+      });
+    });
+    var splitTable = q("#splits table", document);
+    var columns = Array.from(splitTable.tHead.rows[0].cells);
+    Array.from(splitTable.tBodies[0].rows).forEach(function (row) {
+      Array.from(row.cells).slice(1).forEach(function (cell, i) { cell.dataset.label = columns[i + 1].textContent; });
+    });
+    var table = q("#scoreboard .table-wrap", document), cue = document.createElement("p");
+    cue.className = "table-cue"; cue.textContent = "Swipe table →"; table.before(cue);
+    watchScroll(table, table);
+    qa("#quickstart pre.code", document).forEach(function (pre) {
+      var frame = document.createElement("div"), button = document.createElement("button");
+      frame.className = "code-frame"; button.className = "code-copy";
+      button.type = "button"; button.textContent = "Copy";
+      pre.before(frame); frame.append(pre, button);
+      copyButton(button, function () { return pre.querySelector("code").textContent; });
+      watchScroll(pre, frame);
+    });
+  }
 
   // start: the first situation runs at once (live when the endpoint answers, replay otherwise)
+  mobileWorkbench();
+  mobileEditorial();
   if (S.live === false) offlineOrigin();
   choose("whatsapp", false);
   // fonts change the canvas text metrics; redraw the sample once they are in

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Initiatives — we unfold</title>
 <meta name="description" content="Initiatives of the Open Intelligence movement: concrete projects you can explore, follow and help build. The first is New Alexandria: a proposed free gateway to open models and a library of open data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,6 +86,7 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
 /* night / day: shown on the landing once the sun is up; switching runs a brief "being generated" diffusion */
 .theme-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; background: none; border: 1px solid var(--line); border-radius: 9999px; color: var(--text-muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: 0; transform: translateY(-4px); transition: opacity 500ms ease, transform 500ms ease, color 200ms ease, border-color 200ms ease; }
 .theme-sw.is-shown { opacity: 1; transform: none; }
+.theme-sw[hidden] { display: none; }
 .theme-sw:hover { color: var(--text); border-color: var(--text-faint); }
 .ts-ico { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe2a8, #d9a35a 70%); box-shadow: 0 0 8px rgba(255, 190, 110, 0.6); }
 /* by day the crescent is drawn in the switch's own ink: on phones it is the control's only sign, and a pale moon is lost on sand */
@@ -102,14 +103,18 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
 .foot-note a { color: inherit; }
 
 @media (max-width: 820px) {
-  :root { --topbar-h: 61px; }
-  .topbar-in { padding-block: 8px; gap: 13px; }
+  :root { --topbar-row: 61px; --topbar-h: calc(var(--topbar-row) + env(safe-area-inset-top, 0px)); }
+  .topbar { padding-top: env(safe-area-inset-top, 0px); }
+  .topbar.is-scrolled { background: color-mix(in oklab, var(--ground) 94%, transparent); }
+  section[id] { scroll-margin-top: calc(var(--topbar-h) + 16px); }
+  .topbar-in { min-height: calc(var(--topbar-row) - 1px); padding-block: 8px; gap: 13px; }
+  .brand, .theme-sw, .nav-links .pill { min-width: 44px; min-height: 44px; }
   .brand-mark { width: 32px; height: 32px; }
   .brand .wm { font-size: 21px; }
   .nav-links { gap: 16px; letter-spacing: 0.1em; }
   .nav-links .pill { padding: 9px 14px; letter-spacing: 0.1em; }
-  /* the switch keeps its sun or moon and drops its word: a 40px circle */
-  .theme-sw { width: 40px; padding: 0; justify-content: center; } .theme-sw .ts-t { display: none; }
+  .theme-sw { width: 44px; padding: 0; justify-content: center; } .theme-sw .ts-t { display: none; }
+  .nm-s, .nmob-k, .foot-note { font-size: 12px; letter-spacing: 0.06em; }
   /* the two menus open from the bar's right edge */
   .nav-drop { position: static; }
   .nav-menu { left: auto; right: 0; min-width: 300px; }
@@ -128,7 +133,10 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
   .nav-mobile .nmob-solo { grid-column: 1 / -1; }
   .nmob-g + .nmob-g { border-left: 1px solid var(--line); }
 }
-@media (max-width: 420px) { .brand .wm { display: none; } }
+@media (max-width: 420px) {
+  .brand .wm { display: none; }
+  .brand-mark { margin-left: 6px; }
+}
 @media (max-width: 359px) {
   .topbar-in { gap: 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .nav-links { gap: 10px; }
