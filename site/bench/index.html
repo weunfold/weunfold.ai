@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bench — we unfold</title>
 <meta name="description" content="Unfold Bench: open benchmarks for the parts of Unfold, the open personal agent from we unfold. Local models that run for free come first; cloud models show what each run cost.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +94,7 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
 /* night / day: shown on the landing once the sun is up; switching runs a brief "being generated" diffusion */
 .theme-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; background: none; border: 1px solid var(--line); border-radius: 9999px; color: var(--text-muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: 0; transform: translateY(-4px); transition: opacity 500ms ease, transform 500ms ease, color 200ms ease, border-color 200ms ease; }
 .theme-sw.is-shown { opacity: 1; transform: none; }
+.theme-sw[hidden] { display: none; }
 .theme-sw:hover { color: var(--text); border-color: var(--text-faint); }
 .ts-ico { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe2a8, #d9a35a 70%); box-shadow: 0 0 8px rgba(255, 190, 110, 0.6); }
 /* by day the crescent is drawn in the switch's own ink: on phones it is the control's only sign, and a pale moon is lost on sand */
@@ -110,14 +111,19 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
 .foot-note a { color: inherit; }
 
 @media (max-width: 820px) {
-  :root { --topbar-h: 61px; }
-  .topbar-in { padding-block: 8px; gap: 13px; }
+  :root { --topbar-row: 61px; --topbar-h: calc(var(--topbar-row) + env(safe-area-inset-top, 0px)); }
+  .topbar { padding-top: env(safe-area-inset-top, 0px); }
+  body[data-section] .topbar:not(.is-scrolled) { background: var(--ground); }
+  .topbar.is-scrolled { background: color-mix(in oklab, var(--ground) 94%, transparent); }
+  section[id] { scroll-margin-top: calc(var(--topbar-h) + 16px); }
+  .topbar-in { min-height: calc(var(--topbar-row) - 1px); padding-block: 8px; gap: 13px; }
+  .brand, .theme-sw, .nav-links .pill { min-width: 44px; min-height: 44px; }
   .brand-mark { width: 32px; height: 32px; }
   .brand .wm { font-size: 21px; }
   .nav-links { gap: 16px; letter-spacing: 0.1em; }
   .nav-links .pill { padding: 9px 14px; letter-spacing: 0.1em; }
-  /* the switch keeps its sun or moon and drops its word: a 40px circle */
-  .theme-sw { width: 40px; padding: 0; justify-content: center; } .theme-sw .ts-t { display: none; }
+  .theme-sw { width: 44px; padding: 0; justify-content: center; } .theme-sw .ts-t { display: none; }
+  .nm-s, .nmob-k, .foot-note { font-size: 12px; letter-spacing: 0.06em; }
   /* the two menus open from the bar's right edge */
   .nav-drop { position: static; }
   .nav-menu { left: auto; right: 0; min-width: 300px; }
@@ -136,7 +142,10 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
   .nav-mobile .nmob-solo { grid-column: 1 / -1; }
   .nmob-g + .nmob-g { border-left: 1px solid var(--line); }
 }
-@media (max-width: 420px) { .brand .wm { display: none; } }
+@media (max-width: 420px) {
+  .brand .wm { display: none; }
+  .brand-mark { margin-left: 6px; }
+}
 @media (max-width: 359px) {
   .topbar-in { gap: 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .nav-links { gap: 10px; }
@@ -363,6 +372,26 @@ figure.pareto svg { display: block; width: 100%; height: auto; overflow: visible
 .pv-legend svg { flex: none; }
 
 /* phones: each row becomes a small card; labels come from data-l */
+@media (max-width: 820px) {
+  .tabs {
+    flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    gap: 0 16px; letter-spacing: 0.06em;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs.can-scroll { mask-image: linear-gradient(to right, black calc(100% - 18px), transparent); }
+  .tabs button { flex: none; scroll-snap-align: start; white-space: nowrap; padding-inline: 4px; }
+  .tabs button:focus-visible { outline-offset: -3px; }
+  .prog-copy { min-width: 0; width: 100%; }
+  .vchip { max-width: 100%; white-space: normal; text-align: center; }
+  .help-btn, .seg button, .btn, .controls input, .controls select, details.note summary { min-width: 44px; min-height: 44px; }
+  .controls select { height: 44px; }
+  details.note summary { align-content: center; }
+  ul.credits a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .status .k, .chips .k, .seg button, .btn, table.data thead th, table.data thead .t, tr.group th,
+  td.model .q, .kind, .ck .tag, .dots, .badge, .trend, dl.kv dt, .ring .val span, .vchip,
+  ol.ladder .n span, .dom-head .faint, .tile .lv, .pareto .axis text, .pareto .axis .ttl,
+  .pareto .ref text, .pareto .zone-t, .pareto .lbl tspan { font-size: 12px; letter-spacing: 0.06em; }
+}
 @media (max-width: 760px) {
   .only-s { display: inline-flex; }
   .controls input { max-width: none; flex-basis: 100%; }
@@ -375,7 +404,7 @@ figure.pareto svg { display: block; width: 100%; height: auto; overflow: visible
   table.stack td, table.stack th { border: 0; padding: 0 !important; text-align: left; max-width: none; white-space: normal; }
   table.stack td.full, table.stack th.full { grid-column: 1 / -1; }
   table.stack td.hide-s { display: none; }
-  table.stack td[data-l]::before { content: attr(data-l); display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 2px; }
+  table.stack td[data-l]::before { content: attr(data-l); display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 2px; overflow-wrap: anywhere; }
   table.stack tr.group th { padding: 9px 13px !important; }
   table.stack td.model { padding-left: 12px !important; overflow: visible; }
   table.stack td.model::before { left: 0; top: 2px; bottom: 2px; }
@@ -719,6 +748,9 @@ figure.pareto svg { display: block; width: 100%; height: auto; overflow: visible
     var TABS = [["progress", "Progress"], ["memory", "Memory decision"]].concat(D.voice_expression ? [["voice-expression", "Voice expression"]] : []).concat([["categories", "By task category"], ["candidates", "Candidates"], ["history", "History"]]);
     var tabsEl = document.getElementById("tabs");
     tabsEl.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" id="t-' + t[0] + '" aria-controls="p-' + t[0] + '" data-t="' + t[0] + '">' + esc(t[1]) + "</button>"; }).join("");
+    function tabCue() { tabsEl.classList.toggle("can-scroll", tabsEl.scrollLeft + tabsEl.clientWidth < tabsEl.scrollWidth - 1); }
+    tabsEl.addEventListener("scroll", tabCue, { passive: true });
+    new ResizeObserver(tabCue).observe(tabsEl);
     var drawn = {};
     function show(id, focus) {
       if (id === "map") id = "progress";
@@ -728,7 +760,9 @@ figure.pareto svg { display: block; width: 100%; height: auto; overflow: visible
         b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; p.hidden = !on;
       });
       if (!drawn[id]) { drawn[id] = 1; PANELS[id](document.getElementById("p-" + id)); }
-      if (focus) document.getElementById("t-" + id).focus();
+      var selected = document.getElementById("t-" + id);
+      if (focus) selected.focus();
+      if (tabsEl.scrollWidth > tabsEl.clientWidth) tabsEl.scrollLeft = selected.offsetLeft - tabsEl.firstElementChild.offsetLeft;
     }
     tabsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-t]"); if (!b) return; history.replaceState(null, "", "#" + b.dataset.t); show(b.dataset.t); });
     tabsEl.addEventListener("keydown", function (e) {

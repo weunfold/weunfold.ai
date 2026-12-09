@@ -70,11 +70,22 @@ form.interest textarea { min-height: 96px; resize: vertical; }
 .form-msg { min-height: 1.6em; color: var(--text); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
 @media (max-width: 820px) {
+  body { overflow-x: clip; }
   main section { padding-block: 55px; }
+  .state, .card .k, caption, thead th, dl.panels dt, form.interest label {
+    font-size: 12px; letter-spacing: 0.06em;
+  }
+  .actions .pill { white-space: normal; max-width: 100%; text-align: center; line-height: 1.35; overflow-wrap: anywhere; }
+  form.interest select {
+    -webkit-appearance: none; appearance: none; height: 48px; padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238a8f9e' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px;
+  }
   ol.steps > li { grid-template-columns: 32px minmax(0, 1fr); }
   ol.steps .state { grid-column: 2; grid-row: auto; justify-self: start; }
   th, td { padding: 10px; }
 }
+@media (max-width: 420px) { .actions .pill { width: 100%; } }
 /* an initiative hero: text left, the capacity expression right; on phones the expression sits under the heading */
 .hero-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); column-gap: 55px; align-items: start; }
 .hero-split > * { grid-column: 1; }
