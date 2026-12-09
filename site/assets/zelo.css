@@ -352,8 +352,8 @@ pre.code { margin: 13px 0 0; padding: 18px 21px; border: 1px solid var(--line); 
   }
   .zh-jumps a:focus-visible, .wb-p:focus-visible { outline-offset: -3px; }
   #zelo-workbench { scroll-margin-top: calc(var(--topbar-h) + 16px); }
-  .wb-top { display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px 12px 0; gap: 0; }
-  .wb-origin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; line-height: 1.3; }
+  .wb-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 4px 12px 0; gap: 0 8px; }
+  .wb-origin { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; line-height: 1.3; }
   .o-badge { justify-self: start; white-space: normal; padding: 3px 6px; gap: 4px; }
   .o-sub { grid-column: 1 / -1; overflow-wrap: anywhere; }
   .wb-retry { padding: 0 6px; }
@@ -362,15 +362,13 @@ pre.code { margin: 13px 0 0; padding: 18px 21px; border: 1px solid var(--line); 
     min-height: 44px; padding-block: 6px; font: 12px/1.35 var(--font-mono); color: var(--text-muted);
   }
   .wb-latency summary span, .wb-tech summary span { display: inline-block; margin-left: 6px; color: var(--text); }
-  .wb-latency summary { position: relative; padding-right: 55px; }
-  .wb-latency summary span:not(.wb-progress) { color: var(--gold); }
+  .wb-latency summary span { color: var(--gold); }
   .wb-hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 8px; gap: 6px; }
   .wb-hud > div { min-width: 0; border: 0; padding: 0; }
   .wb-hud dd { white-space: normal; overflow-wrap: anywhere; }
   .wb-hud .tag { margin-left: 0; }
 
-  .wb-progress { display: block; position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0;
-    font: 12px/1.4 var(--font-mono); color: var(--text-muted); }
+  .wb-progress { display: block; align-self: start; font: 12px/44px var(--font-mono); color: var(--text-muted); }
   .wb-presets { scroll-padding-inline: 12px; }
   .wb-presets.can-scroll { mask-image: linear-gradient(to right, black calc(100% - 20px), transparent); }
   .wb-presets.has-scrolled { mask-image: linear-gradient(to right, transparent, black 14px); }
@@ -466,7 +464,9 @@ pre.code { margin: 13px 0 0; padding: 18px 21px; border: 1px solid var(--line); 
   .panels a.more { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 640px) {
-  #splits table.board, #splits tbody, #splits caption { display: block; }
+  #splits table.board { display: flex; flex-direction: column; }
+  #splits tbody, #splits caption { display: block; }
+  #splits caption { order: 1; }
   #splits thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   #splits tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px;
     padding: 8px 10px; border-top: 1px solid var(--line); }

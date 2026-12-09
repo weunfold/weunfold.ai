@@ -171,7 +171,7 @@
         jumps.append.apply(jumps, external);
         el.oSub.before(retry);
         hud.before(latency); latency.append(hud);
-        latency.firstChild.append(progress);
+        latency.after(progress);
         right.prepend(result); result.append(verdict, out);
         result.after(el.meter, tech, raw, safety); tech.append.apply(tech, telemetry);
         raw.open = false;
@@ -198,9 +198,12 @@
   }
   function revealResult() {
     if (!PHONE.matches) return;
+    var bounds = result.getBoundingClientRect();
+    var clippedTop = bounds.top < parseFloat(getComputedStyle(result).scrollMarginTop);
     var barHeight = q(".wb-actions").offsetHeight;
-    var block = result.offsetHeight + barHeight + 100 > window.innerHeight ? "start" : "nearest";
-    result.scrollIntoView({ block: block, behavior: REDUCE ? "instant" : "smooth" });
+    if (clippedTop || bounds.bottom > window.innerHeight - barHeight) {
+      result.scrollIntoView({ block: "start", behavior: REDUCE || clippedTop ? "instant" : "smooth" });
+    }
   }
 
   var S = { preset: "whatsapp", on: true, live: null, running: false, runId: 0, sample: "id", upload: null, safe: "", last: null, rateUntil: 0 };
