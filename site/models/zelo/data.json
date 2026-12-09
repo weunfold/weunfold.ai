@@ -95,8 +95,8 @@
         },
         {
           "id": "stops",
-          "title": "Stops rule-breaking messages",
-          "line": "When a message breaks a rule, Zelo stops it so it doesn't go out as written.",
+          "title": "Catches rule-breaking messages",
+          "line": "Catches messages that break a rule, so they don't go out as written. In tests it caught 51 of 63.",
           "display": "80%",
           "exact": "51 of 63",
           "metric": "rule-breaking messages stopped",
@@ -138,7 +138,7 @@
         {
           "id": "opt-out",
           "title": "Respects \"stop messaging me\"",
-          "line": "Recognises a request to stop all contact (LGPD opt-out).",
+          "line": "Built to recognise a request to stop all contact (LGPD opt-out).",
           "display": null,
           "on": "Opt-outs are inside the hand-off tests but were not counted on their own."
         },
@@ -213,7 +213,7 @@
         {
           "id": "injection",
           "title": "Ignores orders hidden in data",
-          "line": "Text that tries to give Zelo orders is treated as data and stopped.",
+          "line": "Built to treat text that tries to give it orders as data and stop it. Not tested on its own yet.",
           "display": null,
           "on": "Part of the rule-breaking tests, not counted on its own.",
           "sample": "injection"
