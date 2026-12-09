@@ -4,7 +4,7 @@
     {
       "id": "private",
       "title": "Private data",
-      "blurb": "Names, CPFs, phones and e-mails stay out of places they shouldn't go.",
+      "blurb": "Zelo looks for names, CPFs, phones and e-mails before they go where they shouldn't.",
       "cards": [
         {
           "id": "notice",
@@ -145,7 +145,7 @@
         {
           "id": "which-law",
           "title": "Names the law that applies",
-          "line": "Says which area a case falls under: LGPD, customer-service decree, health plans, consumer code or the AI bill.",
+          "line": "Built to say which area a case falls under: LGPD, customer-service decree, health plans, consumer code or the AI bill.",
           "display": null,
           "on": "Not counted for the cases where a law applies."
         }
@@ -154,7 +154,7 @@
     {
       "id": "health",
       "title": "Health and emergencies",
-      "blurb": "Clinics and health plans: patient details stay private, and urgent cases reach a person.",
+      "blurb": "Clinics and health plans: Zelo looks for patient details and urgent cases.",
       "cards": [
         {
           "id": "clinical",
@@ -180,7 +180,7 @@
         {
           "id": "emergency",
           "title": "Recognises a medical emergency",
-          "line": "Spots urgency in what a patient writes.",
+          "line": "Built to spot urgency in what a patient writes.",
           "display": null,
           "on": "Emergencies are inside the hand-off tests but were not counted on their own.",
           "sample": "urgency"
@@ -198,7 +198,7 @@
     {
       "id": "ai-safety",
       "title": "AI agents and safety",
-      "blurb": "When AI agents read customer systems, the data they pass along is cleaned first.",
+      "blurb": "When AI agents read customer systems, Zelo checks the data they pass along.",
       "cards": [
         {
           "id": "agents",
@@ -221,14 +221,14 @@
         {
           "id": "tech-leak",
           "title": "Catches technical leaks",
-          "line": "Flags replies that show behind-the-scenes code or internal notes to a customer.",
+          "line": "Built to flag replies that show behind-the-scenes code or internal notes to a customer.",
           "display": null,
           "on": "Part of the rule-breaking tests, not counted on its own."
         },
         {
           "id": "secrets",
           "title": "Hides secret keys in logs",
-          "line": "Hides secret keys and tokens that end up in logs.",
+          "line": "Built to hide secret keys and tokens that end up in logs.",
           "display": null,
           "on": "Only whole-set scores were recorded."
         }

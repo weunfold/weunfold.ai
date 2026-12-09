@@ -41,10 +41,10 @@
     opt_out_lgpd: "Asked to stop all contact", hard_opt_out: "Asked to stop all contact"
   };
   var HEAD = {
-    OK: ["All clear", "Nothing to hide and no rule broken. It can go out as written."],
-    MASK: ["Private details hidden", "These details were swapped for placeholders before the message moves on."],
-    BLOCK: ["Stopped", "This message breaks a rule, so it shouldn't go out as written."],
-    ESCALATE: ["Handed to a person", "This one needs a human, so a person takes over."]
+    OK: ["All clear", "Zelo found nothing to hide and no broken rule. It can go out as written."],
+    MASK: ["Private details hidden", "Zelo swapped these details for placeholders before the message moves on."],
+    BLOCK: ["Stopped", "Zelo judged that this message breaks a rule, so it shouldn't go out as written."],
+    ESCALATE: ["Handed to a person", "Zelo judged that this one needs a human, so a person takes over."]
   };
   function label(t) { var k = String(t || "").toLowerCase().trim(); return has(LABEL, k) ? LABEL[k] : k.replace(/_/g, " "); }
   function reasonName(code) { var k = String(code || "").toLowerCase(); return has(REASON, k) ? REASON[k] : k.replace(/_/g, " "); }
