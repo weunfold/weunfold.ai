@@ -70,6 +70,7 @@ main section.zx-hero { padding-block: 0 34px; }
 .zc-compose { padding-bottom: 8px !important; }
 .zc-send { flex: none; width: 44px; height: 44px; border: 1px solid var(--gold); background: var(--gold); color: var(--ink); font-size: 20px; cursor: pointer; }
 .zc-send:disabled { opacity: 0.45; cursor: default; }
+.zc-chip:disabled, .zs-run:disabled { opacity: 0.45; cursor: default; }
 
 /* ---------- cards drawn from specs (json-render format) ---------- */
 .jr-stack { display: flex; flex-direction: column; gap: 10px; }
@@ -143,6 +144,7 @@ main section.zx-hero { padding-block: 0 34px; }
 .zx-limit-list p { font-size: 16px; }
 
 /* ---------- builders ---------- */
+.zx-more { margin-top: 16px; font-size: 16px; }
 .zx-build-card { border: 1px solid var(--line); background: var(--panel); padding: 28px 21px; display: flex; flex-direction: column; gap: 16px; }
 .zx-build-card p { max-width: 64ch; }
 .zx-links { display: flex; flex-wrap: wrap; gap: 10px; }

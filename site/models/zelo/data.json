@@ -1,5 +1,5 @@
 {
-  "about": "What Zelo can do, how well it did on tests, and the example stories. The page, the chat cards and the chat persona all read this one file. Every test set is made up: no real customer or patient data was used.",
+  "about": "What Zelo can do, how well it did on tests, and the example stories. Every number on the Zelo page comes from this file. Every test set is made up: no real customer or patient data was used.",
   "rows": [
     {
       "id": "private",
@@ -107,7 +107,7 @@
         {
           "id": "hand-off",
           "title": "Hands over to a person",
-          "line": "Asking for a human, cancelling, disputing a charge or an LGPD rights request goes to a person.",
+          "line": "When a customer asks for a person, or a case needs one, Zelo hands it over.",
           "display": "100%",
           "exact": "26 of 26",
           "metric": "hand-off cases sent to a person",
@@ -228,7 +228,7 @@
         {
           "id": "secrets",
           "title": "Hides secret keys in logs",
-          "line": "Hides passwords and secret keys that end up in logs.",
+          "line": "Hides secret keys and tokens that end up in logs.",
           "display": null,
           "on": "Only whole-set scores were recorded."
         }
@@ -246,7 +246,7 @@
           "display": "4 of 4",
           "exact": "4 of 4",
           "metric": "picture questions answered right",
-          "on": "4 made-up pictures with 2–3 lines of text"
+          "on": "4 simple made-up pictures of text"
         },
         {
           "id": "pic-read",
@@ -255,7 +255,7 @@
           "display": "6 of 6",
           "exact": "6 of 6",
           "metric": "picture questions answered right",
-          "on": "6 made-up pictures with 2–3 lines of text"
+          "on": "6 simple made-up pictures of text"
         },
         {
           "id": "documents",

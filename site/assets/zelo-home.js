@@ -154,7 +154,7 @@
       headers: { "Content-Type": "application/json", Accept: "text/event-stream, application/json" }, body: JSON.stringify(payload)
     }).then(function (res) {
       if (res.status === 429) { var ra = parseInt(res.headers.get("Retry-After"), 10); throw { kind: "rate", retry: isNaN(ra) ? 30 : ra }; }
-      if (!res.ok) throw { kind: res.status >= 500 ? "error" : "unavailable" };
+      if (!res.ok) throw { kind: res.status === 501 || res.status === 503 ? "unavailable" : "error" };
       return res.text();
     }).then(function (body) {
       var raw = "", meta = null;
@@ -189,12 +189,11 @@
 
   function check(text, opts) {
     text = String(text || "").trim(); if (!text || busy) return;
-    busy = true; send.disabled = true;
+    setBusy(true);
     sayUser(text);
     var wait = say(h("span", "zc-wait", "Zelo is reading it…"));
     var payload = { text: text, locale: opts && opts.locale === "en" ? "en" : "pt-BR", direction: (opts && opts.direction) || "inbound", arm: "zelo-v3" };
-    var go = live === false ? Promise.reject({ kind: "unavailable" }) : call(payload);
-    go.then(function (r) {
+    call(payload).then(function (r) {
       var card = verdictCard(text, r);
       wait.remove();
       if (card) { say(card, "zc-card"); setLive(true, "Online · real answers from Zelo"); }
@@ -206,7 +205,13 @@
         : "I couldn't reach the live model, so nothing was checked. Try again in a moment.";
       if (e.kind === "unavailable") setLive(false, "Offline right now");
       say(h("p", null, msg), "zc-zelo zc-err");
-    }).then(function () { busy = false; send.disabled = false; });
+    }).then(function () { setBusy(false); });
+  }
+
+  // While a check runs, the buttons that start one are disabled, so a tap is never silently dropped.
+  function setBusy(on) {
+    busy = on; send.disabled = on;
+    Array.prototype.forEach.call(document.querySelectorAll(".zc-chip.try, .zs-run"), function (b) { b.disabled = on; });
   }
 
   function runSample(id) {
