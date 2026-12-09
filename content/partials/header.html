@@ -5,11 +5,29 @@ build:header markers. Edit here, never in the pages.
 {HOME} is "" on the landing (its anchors scroll in place) and {ROOT} elsewhere.
 {BRAND_HREF} is "#top" on the landing and {ROOT} elsewhere.
 Each item carries data-nav; header.js slides the indicator under the one you're in.
+Up to 720px the three items give way to one Menu button; its panel (#navMobile) lists every link.
 -->
   <header class="topbar" data-topbar>
     <nav class="topbar-in" aria-label="Main">
       <a class="brand" href="{BRAND_HREF}" aria-label="we unfold, home of Open Intelligence"><img class="brand-mark" src="{ROOT}assets/mark.svg" width="36" height="36" alt=""><span class="wm">we <i>unfold</i></span></a>
       <div class="nav-links">
+        <div class="nav-mob">
+          <button type="button" class="nav-menu-toggle" aria-expanded="false" aria-controls="navMobile">Menu<span class="nmt-ico" aria-hidden="true"></span></button>
+          <div class="nav-mobile" id="navMobile" hidden>
+            <a class="nmob-solo" href="{HOME}#read"{READ}><span class="nm-t">Manifesto</span></a>
+            <div class="nmob-g" role="group" aria-labelledby="navMobInitiatives">
+              <span class="nmob-k" id="navMobInitiatives">Initiatives</span>
+              <a href="{ROOT}initiatives/alexandria/"{CUR_ALEXANDRIA}><span class="nm-t">New Alexandria</span><span class="nm-s">Free open models, open data · Proposal</span></a>
+              <a href="{ROOT}initiatives/tactu/"{CUR_TACTU}><span class="nm-t">Tactu</span><span class="nm-s">Open Economy in practice · Early access</span></a>
+              <a href="{ROOT}initiatives/"{CUR_INDEX}><span class="nm-t">All initiatives</span><span class="nm-s">Three so far</span></a>
+            </div>
+            <div class="nmob-g" role="group" aria-labelledby="navMobModels">
+              <span class="nmob-k" id="navMobModels">Models</span>
+              <a href="{ROOT}models/zelo/"{CUR_ZELO}><span class="nm-t">Zelo</span><span class="nm-s">Omni-modal PT-BR compliance &amp; PII guard · 4.5B Apache-2.0</span></a>
+              <a href="{ROOT}models/"{CUR_MODELS}><span class="nm-t">All models</span><span class="nm-s">Open weights by we unfold</span></a>
+            </div>
+          </div>
+        </div>
         <a href="{HOME}#read"{READ} data-nav="manifesto">Manifesto</a>
         <div class="nav-drop" data-nav="initiatives">
           <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="navInitiatives">Initiatives<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
@@ -17,6 +35,13 @@ Each item carries data-nav; header.js slides the indicator under the one you're 
             <a href="{ROOT}initiatives/alexandria/"{CUR_ALEXANDRIA}><span class="nm-t">New Alexandria</span><span class="nm-s">Free open models, open data · Proposal</span></a>
             <a href="{ROOT}initiatives/tactu/"{CUR_TACTU}><span class="nm-t">Tactu</span><span class="nm-s">Open Economy in practice · Early access</span></a>
             <a href="{ROOT}initiatives/"{CUR_INDEX}><span class="nm-t">All initiatives</span><span class="nm-s">Three so far</span></a>
+          </div>
+        </div>
+        <div class="nav-drop" data-nav="models">
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="navModels">Models<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu" id="navModels" hidden>
+            <a href="{ROOT}models/zelo/"{CUR_ZELO}><span class="nm-t">Zelo</span><span class="nm-s">Omni-modal PT-BR compliance &amp; PII guard · 4.5B Apache-2.0</span></a>
+            <a href="{ROOT}models/"{CUR_MODELS}><span class="nm-t">All models</span><span class="nm-s">Open weights by we unfold</span></a>
           </div>
         </div>
         <button type="button" class="theme-sw" data-theme-switch hidden aria-label="Switch between night and day"><span class="ts-ico" aria-hidden="true"></span><span class="ts-t">Day</span></button>

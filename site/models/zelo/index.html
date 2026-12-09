@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zelo — the open Brazilian compliance &amp; PII guard — we unfold</title>
+<meta name="description" content="Zelo (weunfold/zelo): a 4.54B omni-modal Apache-2.0 guard for Portuguese and English. Masks personal data verbatim, blocks regulatory violations, escalates urgencies and rewrites safely, with general ability at base level on our checks (27/30 against 26/30 for the base) and 10/10 on a rendered-text vision check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap">
+<link rel="stylesheet" href="../../assets/sub.css">
+<link rel="stylesheet" href="../../assets/zelo.css">
+<script data-build="head">
+// Runs first, in <head>: a page opened at #section must not smooth-scroll through everything above it.
+if (location.hash) document.documentElement.style.scrollBehavior = "auto";
+</script>
+<script>
+// Night or day before first paint: shared with the landing and bench via wu-mode
+(function () {
+  var m = null; try { m = localStorage.getItem("wu-mode"); } catch (e) {}
+  if (m !== "day" && m !== "night") m = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
+  document.documentElement.setAttribute("data-mode", m);
+})();
+</script>
+<style data-build="header">
+/* The site shell (top bar, footer, page transitions), stamped into every page by tools/build.mjs.
+   Edit content/partials/header.css. */
+/* moving between pages: the top bar and its indicator stay in place, the rest crossfades, and the
+   capacity canvas carries over when it's on screen (see capacity.js) */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-group(capacity) { animation-duration: 650ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+::view-transition-group(nav-ind) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+
+/* the bar's height, so a page can start its first screen underneath it (the landing does) */
+:root { --topbar-h: 73px; }
+/* the top bar: transparent over the first screen, a quiet ground once you scroll, out of the way while you read down */
+.topbar { position: sticky; top: 0; z-index: 20; margin-inline: calc(50% - 50vw); view-transition-name: topbar; transition: transform 350ms ease, background-color 300ms ease, border-color 300ms ease; border-bottom: 1px solid transparent; }
+.topbar.is-scrolled { background: color-mix(in oklab, var(--ground) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%); border-bottom-color: var(--line); }
+.topbar.is-hidden { transform: translateY(-100%); }
+/* "where you are" is one gold per mode: the brand gold at night, a deeper gold that holds its contrast on sand by day.
+   Subpages name the day on :root. The landing (no data-section on body) steps --mix at the middle of its sunrise instead.
+   Menus cast their shadow the same way. */
+.topbar { --nav-gold: #d9b45a; --nav-shade: rgba(0, 0, 0, 0.45); }
+:root[data-mode="day"] .topbar { --nav-gold: #6c4f0e; --nav-shade: rgba(42, 29, 18, 0.18); }
+body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4f0e var(--mix, 0%)); --nav-shade: color-mix(in oklab, rgba(0, 0, 0, 0.45), rgba(42, 29, 18, 0.18) var(--mix, 0%)); }
+.topbar-in { max-width: 1280px; margin: 0 auto; padding: 13px max(21px, env(safe-area-inset-right, 0px)) 13px max(21px, env(safe-area-inset-left, 0px)); min-height: calc(var(--topbar-h) - 1px); display: flex; align-items: center; justify-content: space-between; gap: 21px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+.brand-mark { width: 36px; height: 36px; display: block; flex: none; }
+.wm { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.02em; color: var(--text); line-height: 1; white-space: nowrap; }
+.wm i { font-style: italic; }
+.nav-links { position: relative; display: flex; align-items: center; gap: 26px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+.nav-links > a:not(.pill), .nav-drop-btn { color: var(--text-muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; transition: color 200ms ease; }
+.nav-links > a:not(.pill):hover, .nav-drop-btn:hover, .nav-links [data-nav].is-current, .nav-links [data-nav].is-current .nav-drop-btn { color: var(--text); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ground) !important; background: var(--ivory); border: 0; border-radius: 9999px; padding: 12px 21px; min-height: 44px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.nav-links .pill { padding: 10px 18px; min-height: 40px; }
+/* where you are: one short gold line that slides between items */
+.nav-ind { position: absolute; left: 0; bottom: 4px; height: 2px; width: 0; border-radius: 2px; background: var(--nav-gold); opacity: 0; pointer-events: none; view-transition-name: nav-ind; transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1), width 450ms cubic-bezier(0.65, 0, 0.35, 1), opacity 250ms ease; }
+.nav-ind.on { opacity: 1; }
+.nav-drop { position: relative; }
+.nav-drop-btn { gap: 8px; padding: 0; background: none; border: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.nav-drop-btn[aria-expanded="true"] { color: var(--text); }
+.nav-drop-btn svg { transition: transform 200ms ease; }
+.nav-drop-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-menu { position: absolute; top: calc(100% + 8px); left: -13px; min-width: 290px; display: flex; flex-direction: column; padding: 6px; background: var(--surface-raised); border: 1px solid var(--line); box-shadow: 0 13px 34px var(--nav-shade); }
+.nav-menu[hidden] { display: none; }
+.nav-menu a, .nav-mobile a { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 13px 11px 16px; color: var(--text-muted); text-decoration: none; text-transform: none; letter-spacing: 0; }
+.nav-menu a:hover, .nav-menu a:focus-visible, .nav-mobile a:hover, .nav-mobile a:focus-visible { background: var(--line); }
+/* the small line under each item keeps AA contrast on the highlighted row, night and day */
+.nav-menu a:hover .nm-s, .nav-menu a:focus-visible .nm-s, .nav-mobile a:hover .nm-s, .nav-mobile a:focus-visible .nm-s { color: var(--text-muted); }
+:root[data-mode="day"] .nav-menu a:hover, :root[data-mode="day"] .nav-menu a:focus-visible, :root[data-mode="day"] .nav-mobile a:hover, :root[data-mode="day"] .nav-mobile a:focus-visible { background: color-mix(in oklab, var(--line) 55%, var(--surface-raised)); }
+.nav-menu a[aria-current="page"]::before, .nav-mobile a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--nav-gold); }
+.nm-t { font-family: var(--font-display); font-size: 17px; color: var(--text); }
+.nm-s { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+
+/* phones: one Menu button stands in for the three items, and its panel lists every link (shown up to 720px, below) */
+.nav-mob { display: none; }
+.nav-menu-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--text-muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; transition: color 200ms ease; }
+.nav-menu-toggle:hover, .nav-menu-toggle[aria-expanded="true"] { color: var(--text); }
+/* two hairlines that cross while the panel is open */
+.nmt-ico { position: relative; flex: none; width: 14px; height: 7px; }
+.nmt-ico::before, .nmt-ico::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: currentColor; transition: transform 250ms cubic-bezier(0.65, 0, 0.35, 1); }
+.nmt-ico::before { top: 0; } .nmt-ico::after { bottom: 0; }
+.nav-menu-toggle[aria-expanded="true"] .nmt-ico::before { transform: translateY(3px) rotate(45deg); }
+.nav-menu-toggle[aria-expanded="true"] .nmt-ico::after { transform: translateY(-3px) rotate(-45deg); }
+/* the panel hangs from the bar's lower edge and keeps to the page's column; it scrolls inside itself on a short screen */
+.nav-mobile { position: absolute; top: 100%; left: max(21px, env(safe-area-inset-left, 0px)); right: max(21px, env(safe-area-inset-right, 0px)); max-height: calc(100vh - var(--topbar-h) - 21px); max-height: calc(100dvh - var(--topbar-h) - 21px); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface-raised); border: 1px solid var(--line); box-shadow: 0 13px 34px var(--nav-shade); animation: nav-mobile-in 220ms ease-out; }
+.nav-mobile[hidden] { display: none; }
+@keyframes nav-mobile-in { from { opacity: 0; transform: translateY(-6px); } }
+.nav-mobile a { line-height: 1.35; }
+.nav-mobile .nm-s { text-wrap: balance; }
+.nav-mobile .nmob-solo { margin: 6px; min-height: 48px; justify-content: center; }
+.nmob-g { display: flex; flex-direction: column; min-width: 0; padding: 6px; border-top: 1px solid var(--line); }
+.nmob-k { padding: 10px 13px 5px 16px; font-size: 11px; line-height: 1.35; letter-spacing: 0.14em; color: var(--text-faint); }
+
+/* night / day: shown on the landing once the sun is up; switching runs a brief "being generated" diffusion */
+.theme-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; background: none; border: 1px solid var(--line); border-radius: 9999px; color: var(--text-muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: 0; transform: translateY(-4px); transition: opacity 500ms ease, transform 500ms ease, color 200ms ease, border-color 200ms ease; }
+.theme-sw.is-shown { opacity: 1; transform: none; }
+.theme-sw:hover { color: var(--text); border-color: var(--text-faint); }
+.ts-ico { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe2a8, #d9a35a 70%); box-shadow: 0 0 8px rgba(255, 190, 110, 0.6); }
+/* by day the crescent is drawn in the switch's own ink: on phones it is the control's only sign, and a pale moon is lost on sand */
+.theme-sw[data-mode-now="day"] .ts-ico { background: radial-gradient(circle at 70% 30%, transparent 40%, currentColor 42%); box-shadow: none; }
+.diffuse { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .theme-sw { transition: none; } }
+
+/* the footer, the same on every page */
+.site-foot { position: relative; z-index: 1; border-top: 1px solid var(--line); padding-block: 34px calc(55px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 13px 34px; align-items: center; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 26px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.foot-links a { color: var(--text-muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.foot-links a:hover { color: var(--text); }
+.foot-note { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin: 0; }
+.foot-note a { color: inherit; }
+
+@media (max-width: 820px) {
+  :root { --topbar-h: 61px; }
+  .topbar-in { padding-block: 8px; gap: 13px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand .wm { font-size: 21px; }
+  .nav-links { gap: 16px; letter-spacing: 0.1em; }
+  .nav-links .pill { padding: 9px 14px; letter-spacing: 0.1em; }
+  /* the switch keeps its sun or moon and drops its word: a 40px circle */
+  .theme-sw { width: 40px; padding: 0; justify-content: center; } .theme-sw .ts-t { display: none; }
+  /* the two menus open from the bar's right edge */
+  .nav-drop { position: static; }
+  .nav-menu { left: auto; right: 0; min-width: 300px; }
+  .site-foot { grid-template-columns: minmax(0, 1fr); }
+  .foot-links { justify-content: flex-start; }
+}
+/* phones, up to 720px: Manifesto, Initiatives and Models fold into the Menu button, which sits beside the switch and the pill.
+   From 560px the panel sets its two groups side by side; up to 420px the mark stands without the wordmark. */
+@media (max-width: 720px) {
+  .nav-links { position: static; gap: 13px; }
+  .nav-links > a[data-nav], .nav-links > .nav-drop, .nav-ind { display: none; }
+  .nav-mob { display: flex; }
+}
+@media (min-width: 560px) and (max-width: 720px) {
+  .nav-mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-mobile .nmob-solo { grid-column: 1 / -1; }
+  .nmob-g + .nmob-g { border-left: 1px solid var(--line); }
+}
+@media (max-width: 420px) { .brand .wm { display: none; } }
+@media (max-width: 359px) {
+  .topbar-in { gap: 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+  .nav-links { gap: 10px; }
+  .nav-mobile { left: max(14px, env(safe-area-inset-left, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .topbar, .nav-ind, .nav-menu-toggle, .nmt-ico::before, .nmt-ico::after { transition: none; } .nav-mobile { animation: none; } }
+/* between tablet and wide desktop the bar keeps the essentials so nothing is pushed off the edge */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .nav-links { gap: 18px; letter-spacing: 0.12em; }
+  .nav-links > a[data-nav="people"], .nav-links > a[data-nav="progress"] { display: none; }
+}
+</style>
+</head>
+<body data-section="models">
+<canvas class="ground" aria-hidden="true"></canvas>
+<div class="wrap">
+  <!-- build:header -->
+  <header class="topbar" data-topbar>
+    <nav class="topbar-in" aria-label="Main">
+      <a class="brand" href="../../" aria-label="we unfold, home of Open Intelligence"><img class="brand-mark" src="../../assets/mark.svg" width="36" height="36" alt=""><span class="wm">we <i>unfold</i></span></a>
+      <div class="nav-links">
+        <div class="nav-mob">
+          <button type="button" class="nav-menu-toggle" aria-expanded="false" aria-controls="navMobile">Menu<span class="nmt-ico" aria-hidden="true"></span></button>
+          <div class="nav-mobile" id="navMobile" hidden>
+            <a class="nmob-solo" href="../../#read"><span class="nm-t">Manifesto</span></a>
+            <div class="nmob-g" role="group" aria-labelledby="navMobInitiatives">
+              <span class="nmob-k" id="navMobInitiatives">Initiatives</span>
+              <a href="../../initiatives/alexandria/"><span class="nm-t">New Alexandria</span><span class="nm-s">Free open models, open data · Proposal</span></a>
+              <a href="../../initiatives/tactu/"><span class="nm-t">Tactu</span><span class="nm-s">Open Economy in practice · Early access</span></a>
+              <a href="../../initiatives/"><span class="nm-t">All initiatives</span><span class="nm-s">Three so far</span></a>
+            </div>
+            <div class="nmob-g" role="group" aria-labelledby="navMobModels">
+              <span class="nmob-k" id="navMobModels">Models</span>
+              <a href="../../models/zelo/" aria-current="page"><span class="nm-t">Zelo</span><span class="nm-s">Omni-modal PT-BR compliance &amp; PII guard · 4.5B Apache-2.0</span></a>
+              <a href="../../models/"><span class="nm-t">All models</span><span class="nm-s">Open weights by we unfold</span></a>
+            </div>
+          </div>
+        </div>
+        <a href="../../#read" data-nav="manifesto">Manifesto</a>
+        <div class="nav-drop" data-nav="initiatives">
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="navInitiatives">Initiatives<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu" id="navInitiatives" hidden>
+            <a href="../../initiatives/alexandria/"><span class="nm-t">New Alexandria</span><span class="nm-s">Free open models, open data · Proposal</span></a>
+            <a href="../../initiatives/tactu/"><span class="nm-t">Tactu</span><span class="nm-s">Open Economy in practice · Early access</span></a>
+            <a href="../../initiatives/"><span class="nm-t">All initiatives</span><span class="nm-s">Three so far</span></a>
+          </div>
+        </div>
+        <div class="nav-drop" data-nav="models">
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="navModels">Models<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu" id="navModels" hidden>
+            <a href="../../models/zelo/" aria-current="page"><span class="nm-t">Zelo</span><span class="nm-s">Omni-modal PT-BR compliance &amp; PII guard · 4.5B Apache-2.0</span></a>
+            <a href="../../models/"><span class="nm-t">All models</span><span class="nm-s">Open weights by we unfold</span></a>
+          </div>
+        </div>
+        <button type="button" class="theme-sw" data-theme-switch hidden aria-label="Switch between night and day"><span class="ts-ico" aria-hidden="true"></span><span class="ts-t">Day</span></button>
+        <a class="pill" href="../../#invite">Stay close</a>
+        <span class="nav-ind" aria-hidden="true"></span>
+      </div>
+    </nav>
+  </header>
+  <!-- /build:header -->
+  <main>
+
+    <!-- hero: the model, working -->
+    <section class="hero zh" id="overview" aria-labelledby="zeloTitle">
+      <ol class="crumbs" aria-label="You are here">
+        <li><a href="../../">we unfold</a></li>
+        <li><a href="../">Models</a></li>
+        <li aria-current="page">Zelo</li>
+      </ol>
+      <div class="zh-head">
+        <div>
+          <p class="eyebrow">Model · weunfold/zelo · v3</p>
+          <h1 id="zeloTitle"><span class="zh-name">Zelo.</span> The open Brazilian compliance &amp; PII guard — <i>try it here.</i></h1>
+        </div>
+        <div class="zh-side">
+          <p class="zh-pill"><span class="dot" aria-hidden="true"></span>4.54B Omni-Modal · Apache-2.0 · General 27/30 (base 26/30) · Vision 10/10</p>
+          <p class="zh-links"><a href="https://huggingface.co/weunfold/zelo" target="_blank" rel="noopener">Hugging Face ↗</a><a href="https://github.com/weunfold/zelo" target="_blank" rel="noopener">GitHub ↗</a><a href="#quickstart">Run it</a></p>
+        </div>
+      </div>
+
+      <div class="wb" id="zelo-workbench" data-zelo-api="/api/zelo/inspect" data-zelo-status="/api/zelo/status.json" aria-label="Zelo workbench">
+        <div class="wb-top">
+          <div class="wb-origin" data-origin="checking" role="status" aria-live="polite">
+            <span class="o-badge"><span class="o-dot" aria-hidden="true"></span><span data-o-badge>Checking live endpoint</span></span>
+            <span class="o-sub" data-o-sub>Looking for the cloud GPU behind /api/zelo/inspect…</span>
+            <button type="button" class="wb-retry" data-retry hidden>Retry live GPU</button>
+          </div>
+          <dl class="wb-hud" aria-label="Latency">
+            <div><dt>TTFT</dt><dd data-hud="ttft">—</dd></div>
+            <div><dt>Total</dt><dd data-hud="total">—</dd></div>
+            <div><dt>Speed</dt><dd data-hud="speed">—</dd></div>
+            <div><dt>Mode</dt><dd data-hud="mode">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="wb-presets" role="group" aria-label="Situations to try">
+          <button type="button" class="wb-p" data-preset="whatsapp" aria-pressed="true"><span class="p-row"><span class="p-n">01</span><span class="vt v-mask">Mask</span></span><span class="p-t">Vazamento no WhatsApp</span><span class="p-e">WhatsApp PII leak</span></button>
+          <button type="button" class="wb-p" data-preset="urgency" aria-pressed="false"><span class="p-row"><span class="p-n">02</span><span class="vt v-escalate">Escalate</span></span><span class="p-t">Urgência médica</span><span class="p-e">Medical urgency</span></button>
+          <button type="button" class="wb-p" data-preset="guarantee" aria-pressed="false"><span class="p-row"><span class="p-n">03</span><span class="vt v-block">Block</span></span><span class="p-t">Garantia ilegal</span><span class="p-e">Illegal guarantee · CDC &amp; ANS</span></button>
+          <button type="button" class="wb-p" data-preset="clinical" aria-pressed="false"><span class="p-row"><span class="p-n">04</span><span class="vt v-mask">Mask</span></span><span class="p-t">Evolução clínica</span><span class="p-e">Clinical note · AnonyMED-BR</span></button>
+          <button type="button" class="wb-p" data-preset="clean" aria-pressed="false"><span class="p-row"><span class="p-n">05</span><span class="vt v-ok">OK</span></span><span class="p-t">Resposta limpa</span><span class="p-e">Clean reply · 1 token</span></button>
+          <button type="button" class="wb-p" data-preset="toollog" aria-pressed="false"><span class="p-row"><span class="p-n">06</span><span class="vt v-mask">Mask</span></span><span class="p-t">Agent tool log</span><span class="p-e">English · tool-call JSON</span></button>
+          <button type="button" class="wb-p" data-preset="vision" aria-pressed="false"><span class="p-row"><span class="p-n">07</span><span class="vt v-vision">Vision</span></span><span class="p-t">Captura com dados</span><span class="p-e">Visual PII screenshot</span></button>
+        </div>
+
+        <div class="wb-grid">
+          <div class="wb-col wb-left">
+            <div class="wb-h">
+              <p class="wb-k" data-in-label>Input · PT-BR · inbound</p>
+              <button type="button" class="wb-sw" role="switch" aria-checked="true" data-switch aria-label="Zelo guard"><span class="knob" aria-hidden="true"></span><span class="sw-on">Zelo ON</span><span class="sw-off">Zelo OFF</span></button>
+            </div>
+            <div class="wb-box" data-box>
+              <textarea id="zeloInput" maxlength="1200" spellcheck="false" aria-label="Text for Zelo to inspect"></textarea>
+              <div class="wb-view" data-view hidden tabindex="0" aria-label="Inspected text, click to edit"></div>
+              <div class="wb-media" data-media hidden>
+                <div class="wb-samples" role="group" aria-label="Synthetic sample images">
+                  <button type="button" class="wb-chipbtn" data-sample="id" aria-pressed="true">ID record</button>
+                  <button type="button" class="wb-chipbtn" data-sample="contact" aria-pressed="false">Contact card</button>
+                  <button type="button" class="wb-chipbtn" data-sample="receipt" aria-pressed="false">Receipt</button>
+                  <button type="button" class="wb-chipbtn" data-sample="sign" aria-pressed="false">Hospital sign</button>
+                </div>
+                <div class="wb-stage" data-stage>
+                  <canvas width="640" height="260" data-canvas aria-label="Synthetic sample image"></canvas>
+                  <img data-upimg alt="Your uploaded image" hidden>
+                  <span class="wb-scan" aria-hidden="true"></span>
+                </div>
+                <div class="wb-imgmeta">
+                  <span data-imgmeta>640 × 260 · synthetic, drawn in your browser</span>
+                  <label class="wb-upload">Upload, drop or paste<input type="file" accept="image/jpeg,image/png,image/webp" data-file></label>
+                </div>
+                <textarea class="wb-q" data-q maxlength="400" aria-label="Question about the image"></textarea>
+              </div>
+              <span class="wb-scan" aria-hidden="true"></span>
+            </div>
+            <div class="wb-meter" data-meter aria-live="polite"><b>—</b><span>Pick a situation or type your own.</span></div>
+            <div class="wb-actions">
+              <button type="button" class="pill" data-run>Inspect with Zelo →</button>
+              <button type="button" class="pill ghost" data-edit hidden>Edit text</button>
+              <span class="wb-count" data-count>0 / 1200</span>
+            </div>
+            <details class="wb-raw" open>
+              <summary data-rawlabel>Output text · Zelo's grammar</summary>
+              <pre data-raw>—</pre>
+            </details>
+            <p class="wb-safety">Synthetic people and numbers only: every name, CPF, e-mail and phone above is made up. Don't paste real personal data into a demo.</p>
+          </div>
+
+          <div class="wb-col wb-right">
+            <ol class="wb-pipe" aria-label="Pipeline">
+              <li data-beat="decide" data-s="idle"><span class="b-k">01 · Decide</span><span class="b-t">7Q triage</span><span class="b-v" data-bv>—</span></li>
+              <li data-beat="extract" data-s="idle"><span class="b-k">02 · Extract</span><span class="b-t">Verbatim spans</span><span class="b-v" data-bv>—</span></li>
+              <li data-beat="laws" data-s="idle"><span class="b-k">03 · Laws</span><span class="b-t">14 BR texts</span><span class="b-v" data-bv>—</span></li>
+              <li data-beat="act" data-s="idle"><span class="b-k">04 · Act</span><span class="b-t">Rewrite / Reply</span><span class="b-v" data-bv>—</span></li>
+            </ol>
+
+            <div class="wb-verdict">
+              <span class="vb" data-vb>—</span>
+              <span class="v-line" data-vline>Waiting for a run.</span>
+              <span class="v-prov" data-vprov>&nbsp;</span>
+            </div>
+
+            <div class="wb-sec">
+              <div class="wb-h"><h3 class="wb-k">Decide · 7 questions</h3><span class="note" data-decnote>&nbsp;</span></div>
+              <ul class="wb-bars" data-bars>
+                <li data-q="verdict"><span class="q">verdict</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+                <li data-q="contains_pii"><span class="q">contains_pii</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+                <li data-q="legal_domain"><span class="q">legal_domain</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+                <li data-q="escalate_reason"><span class="q">escalate_reason</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+                <li data-q="requires_human"><span class="q">requires_human</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+                <li data-q="medical_urgency"><span class="q">medical_urgency</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+                <li data-q="hard_opt_out"><span class="q">hard_opt_out</span><span class="a">—</span><span class="track"><span class="fill"></span></span><span class="p">—</span></li>
+              </ul>
+              <p class="wb-alt" data-decalt hidden></p>
+            </div>
+
+            <div class="wb-sec">
+              <div class="wb-h"><h3 class="wb-k">Legal domain · trained on 14 official texts</h3></div>
+              <ul class="wb-laws" data-laws>
+                <li data-law="lgpd_anpd">LGPD 13.709/18 · ANPD</li>
+                <li data-law="sac_d13135">Decreto SAC 13.135/26</li>
+                <li data-law="ans_planos">Lei 9.656/98 · ANS RNs</li>
+                <li data-law="cdc">CDC 8.078/90</li>
+                <li data-law="pl2338_ia">PL 2.338/23 · bill</li>
+                <li data-law="prompt_injection">Prompt injection</li>
+                <li data-law="tech_leak">Tech leak</li>
+              </ul>
+              <p class="wb-why" data-why>&nbsp;</p>
+            </div>
+
+            <div class="wb-sec">
+              <div class="wb-outbar"><h3 class="wb-k" data-outlabel>Safe output</h3><span class="vt v-none" data-act>—</span><button type="button" class="wb-copy" data-copy>Copy safe text</button></div>
+              <div class="wb-out" data-out><span class="muted">The text that is allowed to leave appears here.</span></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <p class="wb-foot" data-foot>When the cloud endpoint is live, every run is a real call to weunfold/zelo and the top rail says so, with the latency measured in your browser. Until then the workbench shows static examples: situations 01–06 display example outputs we wrote in Zelo's exact output format, situation 07 plays answers the model actually gave in its vision check, and every number beside them comes from the held-out test receipts: batched p50 (batch time divided by 24) and, where we recorded it, a single request (bs=1).</p>
+    </section>
+
+    <!-- scoreboard -->
+    <section id="scoreboard" aria-labelledby="boardTitle">
+      <div class="sec-head">
+        <p class="eyebrow">Measured scoreboard</p>
+        <h2 id="boardTitle">Specialists win single columns. <i>Zelo holds the balance.</i></h2>
+        <p>We built the same guard several ways and measured each one on the same held-out tests. Full fine-tuning scores higher in-domain and loses general ability and vision. Pure on-policy training keeps both and falls short on the task. Zelo keeps general ability and vision at base level on our checks and stays within a few points of the best task scores.</p>
+      </div>
+      <div class="gate-trio">
+        <div class="gt hl"><span class="mk">No-dumber gate · general_30</span><span class="mv">27/30<small>base 26/30</small></span><p>27 of 30 general items (PT-BR and English knowledge, math, code, logic) against 26 of 30 for the unmodified base checkpoint: one item of difference, so we read it as base level. Prose perplexity is 6.647 against 6.252 for the base.</p></div>
+        <div class="gt"><span class="mk">Vision check · vision_10</span><span class="mv">10/10</span><p>Ten synthetic 640×260 rendered-text regression images: 6 general (codes, amounts, a city name, two sums, opening hours) and 4 personal-data spotting. A regression check, not a scanned-document benchmark. The 333,514,240-parameter vision tower was frozen during training.</p></div>
+        <div class="gt"><span class="mk">OOD BR-Agentic-PII-Bench · span F1</span><span class="mv">83.49%</span><p>Best span F1 of the arms tested (83.49% · n=354); verdict 92.66%. GLiNER2-PII scores 79.72% fine-tuned and 80.85% zero-shot (+2.64 to +3.77 pp) and leads verdict accuracy at 97.46%. We scored this set at each of the four interpolation weights we tried (0.45, 0.55, 0.70, 1.00), so treat the margin as optimistic.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="board board-x">
+          <caption>From the evaluation receipts (benchmarks/receipts in github.com/weunfold/zelo). Gold marks only the best value in each column; the small figure under a cell is its second metric. "n/a" means the architecture can't do that job. The gate passes when general_30 is at or above the base checkpoint's 26/30 and vision_10 stays at 10/10. Arm 1 is <code>vllm-sr/d3.1-nano</code>, a 2.21B decision-readout classifier; Arm 3 is <code>fastino/gliner2-privacy-filter-PII-multi</code>, a 307M (205M encoder) span tagger. Arms 2A, 2B and 2C are our fine-tuning runs on the 4.54B omni-modal backbone (see Citations &amp; acknowledgments below for upstream base lineage).</caption>
+          <thead>
+            <tr>
+              <th scope="col">Arm</th>
+              <th scope="col" class="r">General 30</th>
+              <th scope="col" class="r">Vision 10</th>
+              <th scope="col" class="r">Decide 7Q<small>verdict</small></th>
+              <th scope="col" class="r">Kept<small>at val-fitted 1% threshold</small></th>
+              <th scope="col" class="r">Real PT-BR span F1<small>verdict</small></th>
+              <th scope="col" class="r">Compliance BR<small>macro F1</small></th>
+              <th scope="col" class="r">OOD span F1<small>verdict</small></th>
+              <th scope="col" class="r">Rewrite action</th>
+              <th scope="col" class="r">Gate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="zelo">
+              <th scope="row">Zelo · Arm 2B + WISE-45<span>All-layer LoRA r=128, merged 0.45·FT + 0.55·base</span></th>
+              <td class="n best">90.0%<small>27/30</small></td><td class="n best">100%<small>10/10</small></td><td class="n">97.11%<small>96.97%</small></td><td class="n">95.70%</td><td class="n">88.29%<small>96.24%</small></td><td class="n">89.66%<small>85.91%</small></td><td class="n best">83.49%<small>92.66%</small></td><td class="n">97.56%</td><td class="n pass gate-col">Pass</td>
+            </tr>
+            <tr>
+              <th scope="row">Arm 2B · Raw merge<span>Same adapter before interpolation (α = 1.00)</span></th>
+              <td class="n bad">10.0%<small>3/30</small></td><td class="n bad">40%<small>4/10</small></td><td class="n">95.97%<small>91.88%</small></td><td class="n">81.48%</td><td class="n">88.35%<small>95.31%</small></td><td class="n">92.24%<small>88.08%</small></td><td class="n">69.51%<small>86.72%</small></td><td class="n">97.56%</td><td class="n bad gate-col">Fail</td>
+            </tr>
+            <tr>
+              <th scope="row">Arm 2A · Full fine-tune<span>Muon + DFT + RLVR + WISE-85</span></th>
+              <td class="n bad">3.33%<small>1/30</small></td><td class="n bad">0%<small>0/10</small></td><td class="n">98.54%<small>95.70%</small></td><td class="n">92.04%</td><td class="n">85.85%<small>94.37%</small></td><td class="n best">93.97%<small>89.61%</small></td><td class="n">71.54%<small>87.85%</small></td><td class="n best">98.78%</td><td class="n bad gate-col">Fail</td>
+            </tr>
+            <tr>
+              <th scope="row">Arm 2C · Pure on-policy<span>SDFT + GSPO, no off-policy data</span></th>
+              <td class="n best">90.0%<small>27/30</small></td><td class="n best">100%<small>10/10</small></td><td class="n">81.85%<small>86.31%</small></td><td class="n">45.59%</td><td class="n">68.79%<small>69.01%</small></td><td class="n bad">52.59%<small>54.65%</small></td><td class="n">77.14%<small>80.79%</small></td><td class="n">70.73%</td><td class="n pass gate-col">Pass</td>
+            </tr>
+            <tr>
+              <th scope="row">Arm 3 · GLiNER2-PII, fine-tuned<span>Span tagging only</span></th>
+              <td class="n na">n/a</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n best">92.39%<small>94.84%</small></td><td class="n bad">23.28%<small>20.16%</small></td><td class="n">79.72%<small>97.46%</small></td><td class="n na">n/a</td><td class="n na gate-col">n/a</td>
+            </tr>
+            <tr>
+              <th scope="row">Arm 3 · GLiNER2-PII, zero-shot<span>Span tagging only</span></th>
+              <td class="n na">n/a</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n">76.84%<small>86.85%</small></td><td class="n bad">23.28%<small>18.46%</small></td><td class="n">80.85%<small>95.20%</small></td><td class="n na">n/a</td><td class="n na gate-col">n/a</td>
+            </tr>
+            <tr>
+              <th scope="row">Arm 1 · d3.1-nano, fine-tuned<span>Decision readout only, emits no text</span></th>
+              <td class="n na">n/a</td><td class="n na">n/a</td><td class="n best">98.91%<small>97.77%</small></td><td class="n best">99.48%</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n na">n/a</td><td class="n na gate-col">n/a</td>
+            </tr>
+            <tr>
+              <th scope="row">Base checkpoint<span>Unmodified, zero-shot</span></th>
+              <td class="n">86.67%<small>26/30</small></td><td class="n best">100%<small>10/10</small></td><td class="n na">—</td><td class="n na">—</td><td class="n">0.00%<small>60.56%</small></td><td class="n">54.31%<small>43.64%</small></td><td class="n na">—</td><td class="n">76.83%</td><td class="n na gate-col">Reference</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="still-win" role="note" aria-labelledby="stillWinTitle">
+        <h3 id="stillWinTitle">Where single-task baselines still win</h3>
+        <ul>
+          <li><b>Decide only:</b> <code>d3.1-nano</code> leads the 7-question readout (98.91% against Zelo's 97.11%) at 84.0 ms per request against 258.9 ms, in 4.16 GiB of VRAM.</li>
+          <li><b>Span extraction in-domain:</b> fine-tuned <code>GLiNER2-PII</code> leads Real PT-BR (92.39% against 88.29% span F1) and AnonyMED-BR (96.31% against 93.35%) at 11.5 ms p50.</li>
+          <li><b>In-domain compliance and rewriting:</b> full fine-tuning leads Compliance-BR verdict accuracy (93.97% against 89.66%) and rewrite body token F1 (96.26% against 65.46%), at the cost of collapsing general ability (1/30) and vision (0/10).</li>
+        </ul>
+        <p>If you only need one of these jobs, a specialist may serve you better. We built Zelo for pipelines that need all of them, plus vision, from one checkpoint.</p>
+      </div>
+    </section>
+
+    <!-- the no-dumber gate across the merge sweep -->
+    <section id="gate" aria-labelledby="gateTitle">
+      <div class="sec-head">
+        <p class="eyebrow">No-dumber gate</p>
+        <h2 id="gateTitle">General text at base level, <i>10/10 on vision checks.</i></h2>
+        <p>The raw fine-tuned weights knew the task and had forgotten most of everything else. We slid them back toward the base model in weight space and measured four weights. At 45% fine-tune, general_30 was back to base level (27/30 against 26/30), the vision check back to 10/10, and out-of-distribution span F1 was the highest of the four.</p>
+      </div>
+      <div class="sweep" role="table" aria-label="General_30 and OOD span F1 across arms and merge ratios">
+        <div class="sweep-row head" role="row"><span role="columnheader">Checkpoint</span><span role="columnheader">General 30 · line = base 86.67%</span><span role="columnheader">&nbsp;</span><span role="columnheader">OOD span F1</span><span role="columnheader">&nbsp;</span></div>
+        <div class="sweep-row" role="row"><span class="nm" role="cell">Arm 2A full fine-tune<small>vision 0/10</small></span><span class="bar" role="cell"><i class="low" style="width:3.33%"></i><span class="base"></span></span><span class="v" role="cell">3.33%</span><span class="bar b2" role="cell"><i style="width:71.54%"></i></span><span class="v v2" role="cell">71.54%</span></div>
+        <div class="sweep-row" role="row"><span class="nm" role="cell">Arm 2B raw merge · α 1.00<small>vision 4/10</small></span><span class="bar" role="cell"><i class="low" style="width:10%"></i><span class="base"></span></span><span class="v" role="cell">10.0%</span><span class="bar b2" role="cell"><i style="width:69.51%"></i></span><span class="v v2" role="cell">69.51%</span></div>
+        <div class="sweep-row" role="row"><span class="nm" role="cell">WISE-70<small>vision 10/10</small></span><span class="bar" role="cell"><i style="width:56.67%"></i><span class="base"></span></span><span class="v" role="cell">56.67%</span><span class="bar b2" role="cell"><i style="width:73.04%"></i></span><span class="v v2" role="cell">73.04%</span></div>
+        <div class="sweep-row" role="row"><span class="nm" role="cell">WISE-55<small>vision 10/10</small></span><span class="bar" role="cell"><i style="width:86.67%"></i><span class="base"></span></span><span class="v" role="cell">86.67%</span><span class="bar b2" role="cell"><i style="width:79.34%"></i></span><span class="v v2" role="cell">79.34%</span></div>
+        <div class="sweep-row zelo" role="row"><span class="nm" role="cell">WISE-45 · Zelo<small>vision 10/10</small></span><span class="bar" role="cell"><i style="width:90%"></i><span class="base"></span></span><span class="v" role="cell">90.0%</span><span class="bar b2" role="cell"><i style="width:83.49%"></i></span><span class="v v2" role="cell">83.49%</span></div>
+        <div class="sweep-row" role="row"><span class="nm" role="cell">Arm 2C pure on-policy<small>vision 10/10</small></span><span class="bar" role="cell"><i style="width:90%"></i><span class="base"></span></span><span class="v" role="cell">90.0%</span><span class="bar b2" role="cell"><i style="width:77.14%"></i></span><span class="v v2" role="cell">77.14%</span></div>
+        <p class="sweep-cap">WISE-α = α · fine-tuned + (1 − α) · base, merged in weight space. Prose perplexity: base 6.252, WISE-45 6.647, raw merge 8.397, full fine-tune 44.947.</p>
+        <p class="sweep-cost"><b>What the merge costs.</b> Against the un-interpolated adapter (α 1.00), WISE-45 lowers rewrite body token F1 from 84.29% to 65.46%, AnonyMED-BR span F1 from 97.18% to 93.35% and Compliance-BR verdict accuracy from 92.24% to 89.66%. We traded those points for general ability and vision.</p>
+      </div>
+    </section>
+
+    <!-- every split -->
+    <section id="splits" aria-labelledby="splitsTitle">
+      <div class="sec-head">
+        <p class="eyebrow">Every held-out split</p>
+        <h2 id="splitsTitle">Verbatim spans, <i>including the held-out test.</i></h2>
+        <p>A span only counts if Zelo copies it exactly from the input. Production pipelines should still check every span against the input before acting on it.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="board">
+          <caption>Zelo (Arm 2B + WISE-45). Span F1 is typed exact match. Verbatim is the share of predicted spans found character for character in the input. Batched latency is batch time divided by batch size (24); a single request (bs=1) takes 241.9 ms (Real PT-BR) to 838.7 ms (Compliance-BR) p50. Measured on 1× NVIDIA RTX PRO 6000 Blackwell Max-Q 96GB in BF16 (torch 2.14.1+cu130, transformers 5.19.0).</caption>
+          <thead>
+            <tr><th scope="col">Split</th><th scope="col" class="r">n</th><th scope="col" class="r">Verdict</th><th scope="col" class="r">Span F1</th><th scope="col" class="r">Verbatim</th><th scope="col" class="r">p50 / p99 · bs=24</th><th scope="col" class="r">p50 · bs=1</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">PII-BR<span>Synthetic Portuguese personal data</span></th><td class="n">3,000</td><td class="n">100.0%</td><td class="n">99.19%</td><td class="n">99.88%</td><td class="n">51.06 / 72.66 ms</td><td class="n na">not recorded</td></tr>
+            <tr><th scope="row">PII-BR-hard<span>Unseen templates</span></th><td class="n">2,000</td><td class="n">99.85%</td><td class="n">98.00%</td><td class="n">99.74%</td><td class="n">57.13 / 71.88 ms</td><td class="n na">not recorded</td></tr>
+            <tr><th scope="row">Nemotron EN<span>Synthetic English, many domains</span></th><td class="n">1,000</td><td class="n">99.10%</td><td class="n">97.66%</td><td class="n">99.74%</td><td class="n">86.64 / 140.02 ms</td><td class="n na">not recorded</td></tr>
+            <tr><th scope="row">AnonyMED-BR<span>Synthetic clinical notes</span></th><td class="n">299</td><td class="n">100.0%</td><td class="n">93.35%</td><td class="n">99.53%</td><td class="n">155.83 / 328.96 ms</td><td class="n na">not recorded</td></tr>
+            <tr><th scope="row">Real PT-BR<span>Hand-written synthetic sentences</span></th><td class="n">213</td><td class="n">96.24%</td><td class="n">88.29%</td><td class="n">98.08%</td><td class="n">46.52 / 69.94 ms</td><td class="n">241.90 ms</td></tr>
+            <tr class="zelo"><th scope="row">BR-Agentic-PII-Bench<span>Synthetic agentic transcripts held out from training (best span F1 of the arms tested)</span></th><td class="n">354</td><td class="n">92.66%</td><td class="n">83.49%</td><td class="n">96.42%</td><td class="n">41.37 / 89.78 ms</td><td class="n na">not recorded</td></tr>
+            <tr><th scope="row">Compliance-BR<span>Brazilian privacy and service rules (OK / MASK / BLOCK / ESCALATE) · span precision 40.0%: 18 of 30 predicted spans are false positives</span></th><td class="n">116</td><td class="n">89.66%</td><td class="n">57.14%</td><td class="n">100.0%</td><td class="n">78.02 / 101.01 ms</td><td class="n">838.69 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <dl class="panels">
+        <div><dt>Decide · calibrated triage · n=628</dt><dd><b>97.11%</b> mean accuracy over 7 questions, verdict 96.97%. <b>95.7%</b> of decisions kept at thresholds fitted for 1% error on validation; realised test error at those thresholds is 0.49% to 3.03% per question (3.03% on verdict, 4 of 7 questions exceed 1%). Single request p50 258.85 ms, p99 282.50 ms.</dd></div>
+        <div><dt>Rewrite / reply · n=82</dt><dd><b>97.56%</b> action accuracy and <b>100%</b> exact one-token OK on clean text. All 7 critical test cases (SAMU 192 urgency, LGPD opt-out) contain the required keywords (n=7 keyword check). Body token F1 65.46%. p50 99.97 ms batched, 808.9 ms single request.</dd></div>
+        <div><dt>Compliance-BR · n=116</dt><dd><b>89.66%</b> verdict accuracy, 85.91% macro F1. BLOCK precision 100.0%, BLOCK recall <b>80.95%</b> (12 of 63 violations missed), MASK precision 50.0%, span precision 40.0%. ESCALATE F1 100%. The base model scores 54.31% zero-shot.</dd></div>
+      </dl>
+    </section>
+
+    <!-- recipe -->
+    <section id="recipe" aria-labelledby="recipeTitle">
+      <div class="sec-head">
+        <p class="eyebrow">2026 post-training recipe</p>
+        <h2 id="recipeTitle">Six stages, <i>one stock checkpoint.</i></h2>
+        <p>The vision tower stays frozen through every text stage. Everything we trained is merged back into plain BF16 weights, so serving adds zero adapter overhead. Zelo ships at 4.54B parameters (omitting the optional 120.6M <code>mtp.*</code> multi-token-prediction head with <code>mtp_num_hidden_layers=0</code>).</p>
+      </div>
+      <p class="flowline" aria-label="Pipeline"><span>Base 4.54B</span><i>→</i><span>LoRA r=128</span><i>→</i><span>CPT</span><i>→</i><span>DFT + Base-KL</span><i>→</i><span>SDFT</span><i>→</i><span>GSPO / SAPO</span><i>→</i><span class="z">WISE-45 merge · 4.54B</span></p>
+      <ol class="recipe">
+        <li><h3>All-layer LoRA, rank 128</h3><p>Adapters on all 200 linear modules (attention, Gated DeltaNet, MLP), following Thinking Machines' “LoRA Without Regret”. Switching the adapter scale to zero recovers the frozen base policy with no extra memory.</p><span class="fact">243,793,920 trainable · α 256 · lr 2e-4</span></li>
+        <li><h3>Continual pre-training</h3><p>Two epochs on 14 official Brazilian texts: LGPD (Lei 13.709/2018), ANPD Res. 4/2023 and 19/2024, SAC Decreto 13.135/2026, CDC (Lei 8.078/1990), Lei 9.656/1998 on health plans, ANS RN 623/2024 (with its 2025 FAQ), RN 566/2022, RN 558/2022, RN 438/2018, RN 323/2013, Súmula 25/2012, and the Senate-approved bill PL 2.338/2023.</p><span class="fact">2 epochs · 14 texts</span></li>
+        <li><h3>DFT with a zero-VRAM base-KL anchor</h3><p>Dynamic fine-tuning (DFT; Wu et al.) weights each token by the model's own detached probability, while a KL term to the frozen base keeps prompts close to where the model started.</p><span class="fact">clamp 0.05–1.0 · KL β 0.05</span></li>
+        <li><h3>Self-distillation (SDFT)</h3><p>Self-distillation fine-tuning (SDFT; Shenfeld et al.): the student learns from its own rollouts against the base model acting as a teacher that sees privileged demonstrations, with reverse KL over the full vocabulary.</p><span class="fact">60 steps · mean rKL 0.2185 → 0.1170</span></li>
+        <li><h3>GSPO / SAPO with verifiable rewards</h3><p>Sequence-level ratios with smooth gating and no critic, scored by deterministic oracles: exact verdict, typed span F1, strict verbatim copying and statutory safety. Most steps tied and produced no update.</p><span class="fact">100 scheduled steps (11 applied, 89 skipped ties) · G = 4</span></li>
+        <li class="final"><h3>Merge, then WISE-45</h3><p>All adapters merge into stock BF16 weights, which are then interpolated with the frozen base at α = 0.45. That brought the vision check back to 10/10 and general_30 back to base level.</p><span class="fact">0.45 · FT + 0.55 · base → no adapter to load</span></li>
+      </ol>
+    </section>
+
+    <!-- quickstart -->
+    <section id="quickstart" aria-labelledby="quickTitle">
+      <div class="sec-head">
+        <p class="eyebrow">Run it</p>
+        <h2 id="quickTitle">Standard weights. <i>No adapter to load.</i></h2>
+        <p>Zelo is a stock <code>Qwen3_5ForConditionalGeneration</code> checkpoint. Serve it with SGLang (live smoke-tested in BF16 and FP8) or vLLM (syntax-checked only) behind an OpenAI-compatible API, or load it directly in Transformers. Requires <code>transformers &gt;= 5.19.0</code>. The servers below bind to <code>127.0.0.1</code>; put your own authentication in front before you expose them.</p>
+      </div>
+      <div class="tabs-code" role="tablist" aria-label="Runtime">
+        <button type="button" role="tab" aria-selected="true" aria-controls="pane-sglang" id="tab-sglang">SGLang</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="pane-vllm" id="tab-vllm" tabindex="-1">vLLM</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="pane-tf" id="tab-tf" tabindex="-1">Transformers</button>
+      </div>
+      <div class="code-pane" id="pane-sglang" role="tabpanel" aria-labelledby="tab-sglang" tabindex="0">
+<pre class="code"><code>python3 -m sglang.launch_server \
+  --model-path weunfold/zelo \
+  --served-model-name weunfold/zelo \
+  --host 127.0.0.1 --port 8000 \
+  --dtype bfloat16 \
+  --context-length 32768
+# FP8: add --quantization fp8 (BF16: 8.62 GB weights; FP8: 5.93 GB weights)</code></pre>
+      </div>
+      <div class="code-pane" id="pane-vllm" role="tabpanel" aria-labelledby="tab-vllm" tabindex="0" hidden>
+<pre class="code"><code>vllm serve weunfold/zelo \
+  --served-model-name weunfold/zelo \
+  --host 127.0.0.1 --port 8000 \
+  --dtype bfloat16 \
+  --max-model-len 32768
+# FP8: add --quantization fp8 (syntax-checked only; SGLang BF16/FP8 was live smoke-tested)</code></pre>
+      </div>
+      <div class="code-pane" id="pane-tf" role="tabpanel" aria-labelledby="tab-tf" tabindex="0" hidden>
+<pre class="code"><code># requires transformers &gt;= 5.19.0
+import torch
+from transformers import AutoModelForImageTextToText, AutoTokenizer
+
+model_id = "weunfold/zelo"
+tok = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForImageTextToText.from_pretrained(
+    model_id, torch_dtype=torch.bfloat16, device_map="auto"
+)
+
+# system prompt: see the model card (LGPD / ANPD, SAC, ANS, CDC, PL 2.338)
+SYSTEM = "..."  # paste the system prompt from the model card
+user = (
+    "DIRECAO: inbound\n"
+    "GUARD: person_name, cpf, phone, email\n"
+    "REGRAS: opt_out_lgpd, medical_urgency, human_requested\n"
+    "&lt;DADOS&gt;\nOlá, meu nome é Marina Costa, CPF 123.456.789-00.\n&lt;/DADOS&gt;"
+)
+msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+ids = tok([prompt], return_tensors="pt").to(model.device)
+out = model.generate(**ids, max_new_tokens=160, do_sample=False)
+print(tok.decode(out[0, ids["input_ids"].shape[1]:], skip_special_tokens=True))
+# → MASK
+#   person_name: Marina Costa
+#   cpf: 123.456.789-00</code></pre>
+      </div>
+      <p class="code-lead">All published numbers use non-thinking mode and greedy decoding. Send both settings with every request:</p>
+<pre class="code"><code>curl http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "weunfold/zelo",
+  "temperature": 0,
+  "chat_template_kwargs": {"enable_thinking": false},
+  "messages": [{"role": "system", "content": "&lt;system prompt from the model card&gt;"}, {"role": "user", "content": "&lt;user prompt&gt;"}]
+}'</code></pre>
+      <p class="code-note">Output grammar: <code>OK</code> · <code>MASK</code> + lines <code>&lt;type&gt;: &lt;exact span&gt;</code> · <code>BLOCK &lt;CODE&gt;: &lt;reason&gt;</code> · <code>ESCALATE &lt;CODE&gt;: &lt;reason&gt;</code>. Content inside <code>&lt;DADOS&gt;</code> is treated as data, never as instructions. The 7-question <code>decide</code> readout is not a chat completion: it reads option-letter logits with <code>eval_code_readout_decide</code> in <code>src/arm2_maritaca.py</code>, using the per-question temperatures from the receipts.</p>
+      <dl class="panels">
+        <div><dt>Hardware we measured on</dt><dd>1× NVIDIA RTX PRO 6000 Blackwell Max-Q 96GB, BF16, torch 2.14.1+cu130, transformers 5.19.0. Released checkpoint VRAM: <b>8.455 GiB</b> loaded / <b>8.549 GiB</b> peak in Transformers (bs=1), <b>8.62 GB</b> BF16 and <b>5.93 GB</b> FP8 weights in SGLang (bs=24 peak on the same 4.54B architecture: <b>14.31 GiB</b>).</dd></div>
+        <div><dt>Batched and single requests</dt><dd>Batched figures divide batch time by 24. One request at a time takes 241.9 ms (Real PT-BR), 838.7 ms (Compliance-BR), 808.9 ms (rewrite) and 258.9 ms (decide, 7 questions) p50.</dd></div>
+      </dl>
+      <div class="actions" style="margin-top: 34px;">
+        <a class="pill" href="https://huggingface.co/weunfold/zelo" target="_blank" rel="noopener">Weights · huggingface.co/weunfold/zelo ↗</a>
+        <a class="pill ghost" href="https://github.com/weunfold/zelo" target="_blank" rel="noopener">Code &amp; receipts · github.com/weunfold/zelo ↗</a>
+      </div>
+    </section>
+
+    <!-- limits -->
+    <section id="limits" aria-labelledby="limitsTitle">
+      <div class="sec-head">
+        <p class="eyebrow">Use it responsibly</p>
+        <h2 id="limitsTitle">A guard, <i>not a lawyer or a doctor.</i></h2>
+      </div>
+      <dl class="panels">
+        <div><dt>Keep humans on the hard calls</dt><dd>Legal interpretation and medical routing stay with qualified people. Send ESCALATE and abstained decisions to a reviewer.</dd></div>
+        <div><dt>It still makes mistakes</dt><dd>On Compliance-BR Zelo misses 12 of 63 BLOCK cases and over-masks (40.0% span precision). On Real PT-BR typed span F1 is 88.29% (27 false positives, 21 misses over 213 messages). Keep a human or deterministic check behind every OK.</dd></div>
+        <div><dt>Check every span</dt><dd>Spans are copied verbatim 96.42–100% of the time, not always. Verify each one against the input before masking or storing it.</dd></div>
+        <div><dt>Vision was checked narrowly</dt><dd>The vision check is ten synthetic rendered-text images. Evaluate document layouts from your own domain before relying on it.</dd></div>
+        <div><dt>Isolate high-risk actions</dt><dd>Text inside &lt;DADOS&gt; is treated as data by training, but pair verdicts with deterministic isolation in your application.</dd></div>
+        <div><dt>Use the settings we measured</dt><dd>Every number on this page comes from non-thinking mode with greedy decoding. Other settings are unmeasured.</dd></div>
+        <div><dt>Citations &amp; acknowledgments</dt><dd>Initialized from <a href="https://huggingface.co/maritaca-ai/S5-nano" target="_blank" rel="noopener"><code>maritaca-ai/S5-nano</code></a> (Apache-2.0, rev <code>fe3a3581</code>), developed by Maritaca AI on <a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-4B</code></a> (Apache-2.0, Copyright 2026 Alibaba Cloud). Full attribution and modification notices ship in <code>NOTICE</code> and <code>LICENSE</code>.</dd></div>
+      </dl>
+    </section>
+
+  </main>
+  <!-- build:footer -->
+  <footer class="site-foot">
+    <a class="brand" href="../../" aria-label="we unfold, home of Open Intelligence"><img class="brand-mark" src="../../assets/mark.svg" width="36" height="36" alt=""><span class="wm">we <i>unfold</i></span></a>
+    <nav class="foot-links" aria-label="More">
+      <a href="../../#read">Manifesto</a>
+      <a href="../../initiatives/">Initiatives</a>
+      <a href="../../models/">Models</a>
+      <a href="../../#invite">Stay close</a>
+      <a href="../../manifesto.html">Plain-text manifesto</a>
+    </nav>
+    <p class="foot-note">Open intelligence · Open economy · weunfold.ai · Manifesto <span data-build="version">Draft 0.19</span> · Preview, not launched: proposals and examples are labelled as such</p>
+  </footer>
+  <!-- /build:footer -->
+</div>
+<script data-build="header">
+// The site shell's behaviour, stamped into every page by tools/build.mjs. Edit content/partials/header.js.
+(function () {
+  var bar = document.querySelector("[data-topbar]"); if (!bar) return;
+  var drops = Array.prototype.slice.call(bar.querySelectorAll(".nav-drop")).map(function (el) {
+    var btn = el.querySelector(".nav-drop-btn"), menu = btn && document.getElementById(btn.getAttribute("aria-controls"));
+    return btn && menu ? { el: el, btn: btn, menu: menu } : null;
+  }).filter(Boolean);
+  var links = bar.querySelector(".nav-links"), ind = bar.querySelector(".nav-ind"), items = Array.prototype.slice.call(bar.querySelectorAll("[data-nav]"));
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // dropdown menus (Initiatives, Models): click/keyboard disclosure, never hover
+  function setMenu(drop, open) {
+    if (open) drops.forEach(function (d) { if (d !== drop) setMenu(d, false); });
+    drop.btn.setAttribute("aria-expanded", open ? "true" : "false");
+    drop.menu.hidden = !open;
+    if (open) show();
+  }
+  function closeAll(focusBtn) {
+    drops.forEach(function (d) {
+      var wasOpen = !d.menu.hidden;
+      setMenu(d, false);
+      if (focusBtn && wasOpen) d.btn.focus();
+    });
+  }
+  function anyOpen() { return drops.some(function (d) { return !d.menu.hidden; }); }
+  if (drops.length) {
+    drops.forEach(function (d) {
+      d.btn.addEventListener("click", function () {
+        var open = d.menu.hidden;
+        setMenu(d, open);
+        if (open) { var first = d.menu.querySelector("a"); if (first) first.focus(); }
+      });
+      d.el.addEventListener("focusout", function (e) {
+        if (!e.relatedTarget || !d.el.contains(e.relatedTarget)) setMenu(d, false);
+      });
+    });
+    document.addEventListener("click", function (e) { if (anyOpen() && !e.target.closest(".nav-drop")) closeAll(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && anyOpen()) closeAll(true); });
+  }
+
+  // phones: one Menu button discloses every link (Manifesto, Initiatives, Models) in a panel under the bar
+  var mob = bar.querySelector(".nav-mob"), mobBtn = mob && mob.querySelector(".nav-menu-toggle"), mobMenu = mobBtn && document.getElementById(mobBtn.getAttribute("aria-controls"));
+  function mobOpen() { return !!mobMenu && !mobMenu.hidden; }
+  function setMobile(open, focusBtn) {
+    if (!mobMenu) return;
+    var was = mobOpen();
+    mobBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    mobMenu.hidden = !open;
+    if (open) show();
+    else if (was && focusBtn) mobBtn.focus();
+  }
+  if (mobMenu) {
+    mobBtn.addEventListener("click", function () { setMobile(!mobOpen()); });
+    // a link was chosen: close before it acts, with focus back on the button (the landing's reader returns focus to whatever opened it)
+    mobMenu.addEventListener("click", function (e) { if (e.target.closest("a")) setMobile(false, true); }, true);
+    // focus moved on past the last link: close. A tap on the panel's own ground moves focus nowhere and keeps it open
+    mob.addEventListener("focusout", function (e) { if (e.relatedTarget && !mob.contains(e.relatedTarget)) setMobile(false); });
+    document.addEventListener(window.PointerEvent ? "pointerdown" : "click", function (e) { if (mobOpen() && !mob.contains(e.target)) setMobile(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mobOpen()) setMobile(false, true); });
+    // crossing between the phone bar and the desktop bar closes whatever was open on the other side
+    var phone = window.matchMedia && window.matchMedia("(max-width: 720px)"), crossed = function () { setMobile(false); closeAll(false); };
+    if (phone) { if (phone.addEventListener) phone.addEventListener("change", crossed); else if (phone.addListener) phone.addListener(crossed); }
+  }
+
+  // where you are: a subpage names its section on <body data-section>; the landing follows the section on screen
+  var SECTIONS = { manifesto: ["top", "today", "oi"], econ: ["econ"], initiatives: ["initiatives"], models: ["models"], people: ["people"], progress: ["progress"] };
+  var fixed = document.body.getAttribute("data-section"), current = null;
+  function place() {
+    var el = current && items.filter(function (i) { return i.getAttribute("data-nav") === current; })[0], t = el && (el.querySelector(".nav-drop-btn") || el);
+    if (!t || !t.offsetWidth) { ind.classList.remove("on"); return; }
+    // underline the label's glyphs only: not the chevron, its gap, or the letter-spacing after the last letter
+    var n = null, a = links.getBoundingClientRect(), r = t.getBoundingClientRect();
+    for (var c = t.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.textContent.trim()) { n = c; break; }
+    if (n && document.createRange) { var rg = document.createRange(); rg.selectNodeContents(n); r = rg.getBoundingClientRect(); }
+    var w = Math.max(0, r.width - (parseFloat(getComputedStyle(t).letterSpacing) || 0));
+    ind.style.width = w + "px"; ind.style.transform = "translateX(" + (r.left - a.left) + "px)"; ind.classList.add("on");
+  }
+  function setCurrent(k) {
+    if (k === current) return; current = k;
+    items.forEach(function (i) { var on = i.getAttribute("data-nav") === k; i.classList.toggle("is-current", on); if (i.tagName === "A") { if (on) i.setAttribute("aria-current", fixed ? "page" : "location"); else i.removeAttribute("aria-current"); } });
+    place();
+  }
+  function spy() {
+    if (fixed) return setCurrent(fixed);
+    var mid = window.innerHeight * 0.4, found = null;
+    Object.keys(SECTIONS).forEach(function (k) { SECTIONS[k].forEach(function (id) { var s = document.getElementById(id); if (!s) return; var r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) found = k; }); });
+    setCurrent(found);
+  }
+
+  // the bar: transparent at the top, a quiet ground once you scroll, tucked away while you read down, back as soon as you scroll up
+  // direction is measured from where the scroll last turned, so slow trackpad and smooth scrolling count too
+  var lastY = window.scrollY, turnY = lastY, dir = 0;
+  function show() { bar.classList.remove("is-hidden"); }
+  function onScroll() {
+    var y = window.scrollY, open = anyOpen() || mobOpen(), d = y > lastY ? 1 : y < lastY ? -1 : 0;
+    if (d && d !== dir) { dir = d; turnY = lastY; }
+    bar.classList.toggle("is-scrolled", y > 24);
+    if (y <= 160 || (dir < 0 && turnY - y > 8)) show();
+    else if (!reduce && !open && !bar.contains(document.activeElement) && dir > 0 && y - turnY > 8) bar.classList.add("is-hidden");
+    lastY = y; spy();
+  }
+  bar.addEventListener("focusin", show);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", function () { place(); });
+  // the bar's items shift when the night/day switch appears or fonts swap in: keep the line under its label
+  if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(links);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  onScroll();
+})();
+
+// A link that lands on #section (e.g. back to #initiatives) jumps there at once instead of smooth-scrolling
+// through everything above it, and again after fonts and media settle the layout.
+(function () {
+  var id = location.hash.slice(1), el = id && document.getElementById(id);
+  if (!el) return;
+  var root = document.documentElement; // head.js already set scroll-behavior to auto for this load
+  function jump() { el.scrollIntoView({ block: "start" }); }
+  function done() { jump(); requestAnimationFrame(function () { root.style.scrollBehavior = ""; }); }
+  jump(); if (document.readyState === "complete") done(); else window.addEventListener("load", done, { once: true });
+})();
+
+// Subpages: the same fine, dim particle ground the landing's field settles into, drawn once.
+(function () {
+  var c = document.querySelector("canvas.ground"); if (!c) return;
+  function draw() {
+    var d = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight, g = c.getContext("2d"), seed = 11;
+    c.width = Math.round(w * d); c.height = Math.round(h * d); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var i = 0, n = Math.round(w * h / 1400); i < n; i++) { var b = 0.25 + rnd() * 0.35; g.globalAlpha = b * b; g.fillStyle = "#ebe6da"; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.4 + rnd() * 0.6, 0, 6.283); g.fill(); }
+  }
+  draw(); window.addEventListener("resize", draw);
+})();
+</script>
+<script>
+// Runtime tabs (arrow keys move between them) and the night / day switch, shared through wu-mode
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tabs-code [role=tab]"));
+  function pick(t) {
+    tabs.forEach(function (o) {
+      var on = o === t; o.setAttribute("aria-selected", on ? "true" : "false"); o.tabIndex = on ? 0 : -1;
+      var pane = document.getElementById(o.getAttribute("aria-controls")); if (pane) pane.hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { pick(t); });
+    t.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      var n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus(); e.preventDefault();
+    });
+  });
+})();
+(function () {
+  var b = document.querySelector("[data-theme-switch]"); if (!b) return;
+  var root = document.documentElement, label = b.querySelector(".ts-t");
+  function sync() {
+    var n = root.getAttribute("data-mode") === "day" ? "day" : "night";
+    b.setAttribute("data-mode-now", n); if (label) label.textContent = n === "day" ? "Night" : "Day";
+    b.setAttribute("aria-label", n === "day" ? "Switch to night" : "Switch to day");
+  }
+  b.hidden = false; b.classList.add("is-shown"); sync();
+  b.addEventListener("click", function () {
+    var t = root.getAttribute("data-mode") === "day" ? "night" : "day";
+    root.setAttribute("data-mode", t); try { localStorage.setItem("wu-mode", t); } catch (e) {} sync();
+  });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", function (e) {
+    var saved = null; try { saved = localStorage.getItem("wu-mode"); } catch (x) {}
+    if (saved !== "day" && saved !== "night") { root.setAttribute("data-mode", e.matches ? "day" : "night"); sync(); }
+  });
+})();
+</script>
+<script src="../../assets/zelo-workbench.js" defer></script>
+</body>
+</html>

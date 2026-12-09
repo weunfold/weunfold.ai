@@ -1,0 +1,4 @@
+{
+  "live": false,
+  "note": "Static default for builds without the inference proxy. The Cloudflare Pages Function behind /api/zelo/inspect should also answer GET /api/zelo/status.json with {\"live\": true} once its server-side credentials are bound. The workbench only ever labels a result Live after a real model response."
+}

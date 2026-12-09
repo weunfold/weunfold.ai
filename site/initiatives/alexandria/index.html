@@ -28,6 +28,12 @@ if (location.hash) document.documentElement.style.scrollBehavior = "auto";
 .topbar { position: sticky; top: 0; z-index: 20; margin-inline: calc(50% - 50vw); view-transition-name: topbar; transition: transform 350ms ease, background-color 300ms ease, border-color 300ms ease; border-bottom: 1px solid transparent; }
 .topbar.is-scrolled { background: color-mix(in oklab, var(--ground) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%); border-bottom-color: var(--line); }
 .topbar.is-hidden { transform: translateY(-100%); }
+/* "where you are" is one gold per mode: the brand gold at night, a deeper gold that holds its contrast on sand by day.
+   Subpages name the day on :root. The landing (no data-section on body) steps --mix at the middle of its sunrise instead.
+   Menus cast their shadow the same way. */
+.topbar { --nav-gold: #d9b45a; --nav-shade: rgba(0, 0, 0, 0.45); }
+:root[data-mode="day"] .topbar { --nav-gold: #6c4f0e; --nav-shade: rgba(42, 29, 18, 0.18); }
+body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4f0e var(--mix, 0%)); --nav-shade: color-mix(in oklab, rgba(0, 0, 0, 0.45), rgba(42, 29, 18, 0.18) var(--mix, 0%)); }
 .topbar-in { max-width: 1280px; margin: 0 auto; padding: 13px max(21px, env(safe-area-inset-right, 0px)) 13px max(21px, env(safe-area-inset-left, 0px)); min-height: calc(var(--topbar-h) - 1px); display: flex; align-items: center; justify-content: space-between; gap: 21px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
 .brand-mark { width: 36px; height: 36px; display: block; flex: none; }
@@ -39,27 +45,51 @@ if (location.hash) document.documentElement.style.scrollBehavior = "auto";
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ground) !important; background: var(--ivory); border: 0; border-radius: 9999px; padding: 12px 21px; min-height: 44px; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .nav-links .pill { padding: 10px 18px; min-height: 40px; }
 /* where you are: one short gold line that slides between items */
-.nav-ind { position: absolute; left: 0; bottom: 4px; height: 2px; width: 0; border-radius: 2px; background: #d9b45a; opacity: 0; pointer-events: none; view-transition-name: nav-ind; transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1), width 450ms cubic-bezier(0.65, 0, 0.35, 1), opacity 250ms ease; }
+.nav-ind { position: absolute; left: 0; bottom: 4px; height: 2px; width: 0; border-radius: 2px; background: var(--nav-gold); opacity: 0; pointer-events: none; view-transition-name: nav-ind; transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1), width 450ms cubic-bezier(0.65, 0, 0.35, 1), opacity 250ms ease; }
 .nav-ind.on { opacity: 1; }
 .nav-drop { position: relative; }
 .nav-drop-btn { gap: 8px; padding: 0; background: none; border: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .nav-drop-btn[aria-expanded="true"] { color: var(--text); }
 .nav-drop-btn svg { transition: transform 200ms ease; }
 .nav-drop-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-.nav-menu { position: absolute; top: calc(100% + 8px); left: -13px; min-width: 290px; display: flex; flex-direction: column; padding: 6px; background: var(--surface-raised); border: 1px solid var(--line); box-shadow: 0 13px 34px rgba(0, 0, 0, 0.45); }
+.nav-menu { position: absolute; top: calc(100% + 8px); left: -13px; min-width: 290px; display: flex; flex-direction: column; padding: 6px; background: var(--surface-raised); border: 1px solid var(--line); box-shadow: 0 13px 34px var(--nav-shade); }
 .nav-menu[hidden] { display: none; }
-.nav-menu a { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 13px 11px 16px; color: var(--text-muted); text-decoration: none; text-transform: none; letter-spacing: 0; }
-.nav-menu a:hover, .nav-menu a:focus-visible { background: var(--line); }
-.nav-menu a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: #d9b45a; }
+.nav-menu a, .nav-mobile a { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 13px 11px 16px; color: var(--text-muted); text-decoration: none; text-transform: none; letter-spacing: 0; }
+.nav-menu a:hover, .nav-menu a:focus-visible, .nav-mobile a:hover, .nav-mobile a:focus-visible { background: var(--line); }
+/* the small line under each item keeps AA contrast on the highlighted row, night and day */
+.nav-menu a:hover .nm-s, .nav-menu a:focus-visible .nm-s, .nav-mobile a:hover .nm-s, .nav-mobile a:focus-visible .nm-s { color: var(--text-muted); }
+:root[data-mode="day"] .nav-menu a:hover, :root[data-mode="day"] .nav-menu a:focus-visible, :root[data-mode="day"] .nav-mobile a:hover, :root[data-mode="day"] .nav-mobile a:focus-visible { background: color-mix(in oklab, var(--line) 55%, var(--surface-raised)); }
+.nav-menu a[aria-current="page"]::before, .nav-mobile a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--nav-gold); }
 .nm-t { font-family: var(--font-display); font-size: 17px; color: var(--text); }
 .nm-s { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+
+/* phones: one Menu button stands in for the three items, and its panel lists every link (shown up to 720px, below) */
+.nav-mob { display: none; }
+.nav-menu-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--text-muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; transition: color 200ms ease; }
+.nav-menu-toggle:hover, .nav-menu-toggle[aria-expanded="true"] { color: var(--text); }
+/* two hairlines that cross while the panel is open */
+.nmt-ico { position: relative; flex: none; width: 14px; height: 7px; }
+.nmt-ico::before, .nmt-ico::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: currentColor; transition: transform 250ms cubic-bezier(0.65, 0, 0.35, 1); }
+.nmt-ico::before { top: 0; } .nmt-ico::after { bottom: 0; }
+.nav-menu-toggle[aria-expanded="true"] .nmt-ico::before { transform: translateY(3px) rotate(45deg); }
+.nav-menu-toggle[aria-expanded="true"] .nmt-ico::after { transform: translateY(-3px) rotate(-45deg); }
+/* the panel hangs from the bar's lower edge and keeps to the page's column; it scrolls inside itself on a short screen */
+.nav-mobile { position: absolute; top: 100%; left: max(21px, env(safe-area-inset-left, 0px)); right: max(21px, env(safe-area-inset-right, 0px)); max-height: calc(100vh - var(--topbar-h) - 21px); max-height: calc(100dvh - var(--topbar-h) - 21px); overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface-raised); border: 1px solid var(--line); box-shadow: 0 13px 34px var(--nav-shade); animation: nav-mobile-in 220ms ease-out; }
+.nav-mobile[hidden] { display: none; }
+@keyframes nav-mobile-in { from { opacity: 0; transform: translateY(-6px); } }
+.nav-mobile a { line-height: 1.35; }
+.nav-mobile .nm-s { text-wrap: balance; }
+.nav-mobile .nmob-solo { margin: 6px; min-height: 48px; justify-content: center; }
+.nmob-g { display: flex; flex-direction: column; min-width: 0; padding: 6px; border-top: 1px solid var(--line); }
+.nmob-k { padding: 10px 13px 5px 16px; font-size: 11px; line-height: 1.35; letter-spacing: 0.14em; color: var(--text-faint); }
 
 /* night / day: shown on the landing once the sun is up; switching runs a brief "being generated" diffusion */
 .theme-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; background: none; border: 1px solid var(--line); border-radius: 9999px; color: var(--text-muted); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; opacity: 0; transform: translateY(-4px); transition: opacity 500ms ease, transform 500ms ease, color 200ms ease, border-color 200ms ease; }
 .theme-sw.is-shown { opacity: 1; transform: none; }
 .theme-sw:hover { color: var(--text); border-color: var(--text-faint); }
 .ts-ico { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe2a8, #d9a35a 70%); box-shadow: 0 0 8px rgba(255, 190, 110, 0.6); }
-.theme-sw[data-mode-now="day"] .ts-ico { background: radial-gradient(circle at 70% 30%, transparent 40%, #cfd6e6 42%); box-shadow: none; }
+/* by day the crescent is drawn in the switch's own ink: on phones it is the control's only sign, and a pale moon is lost on sand */
+.theme-sw[data-mode-now="day"] .ts-ico { background: radial-gradient(circle at 70% 30%, transparent 40%, currentColor 42%); box-shadow: none; }
 .diffuse { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .theme-sw { transition: none; } }
 
@@ -77,15 +107,34 @@ if (location.hash) document.documentElement.style.scrollBehavior = "auto";
   .brand-mark { width: 32px; height: 32px; }
   .brand .wm { font-size: 21px; }
   .nav-links { gap: 16px; letter-spacing: 0.1em; }
-  .nav-links > a:not(.pill) { display: none; }
   .nav-links .pill { padding: 9px 14px; letter-spacing: 0.1em; }
-  .theme-sw { padding: 0 11px; } .theme-sw .ts-t { display: none; }
-  .nav-menu { left: auto; right: -110px; min-width: min(300px, calc(100vw - 42px)); }
+  /* the switch keeps its sun or moon and drops its word: a 40px circle */
+  .theme-sw { width: 40px; padding: 0; justify-content: center; } .theme-sw .ts-t { display: none; }
+  /* the two menus open from the bar's right edge */
+  .nav-drop { position: static; }
+  .nav-menu { left: auto; right: 0; min-width: 300px; }
   .site-foot { grid-template-columns: minmax(0, 1fr); }
   .foot-links { justify-content: flex-start; }
 }
-@media (max-width: 400px) { .brand .wm { display: none; } }
-@media (prefers-reduced-motion: reduce) { .topbar, .nav-ind { transition: none; } }
+/* phones, up to 720px: Manifesto, Initiatives and Models fold into the Menu button, which sits beside the switch and the pill.
+   From 560px the panel sets its two groups side by side; up to 420px the mark stands without the wordmark. */
+@media (max-width: 720px) {
+  .nav-links { position: static; gap: 13px; }
+  .nav-links > a[data-nav], .nav-links > .nav-drop, .nav-ind { display: none; }
+  .nav-mob { display: flex; }
+}
+@media (min-width: 560px) and (max-width: 720px) {
+  .nav-mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-mobile .nmob-solo { grid-column: 1 / -1; }
+  .nmob-g + .nmob-g { border-left: 1px solid var(--line); }
+}
+@media (max-width: 420px) { .brand .wm { display: none; } }
+@media (max-width: 359px) {
+  .topbar-in { gap: 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+  .nav-links { gap: 10px; }
+  .nav-mobile { left: max(14px, env(safe-area-inset-left, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .topbar, .nav-ind, .nav-menu-toggle, .nmt-ico::before, .nmt-ico::after { transition: none; } .nav-mobile { animation: none; } }
 /* between tablet and wide desktop the bar keeps the essentials so nothing is pushed off the edge */
 @media (min-width: 821px) and (max-width: 1180px) {
   .nav-links { gap: 18px; letter-spacing: 0.12em; }
@@ -101,6 +150,23 @@ if (location.hash) document.documentElement.style.scrollBehavior = "auto";
     <nav class="topbar-in" aria-label="Main">
       <a class="brand" href="../../" aria-label="we unfold, home of Open Intelligence"><img class="brand-mark" src="../../assets/mark.svg" width="36" height="36" alt=""><span class="wm">we <i>unfold</i></span></a>
       <div class="nav-links">
+        <div class="nav-mob">
+          <button type="button" class="nav-menu-toggle" aria-expanded="false" aria-controls="navMobile">Menu<span class="nmt-ico" aria-hidden="true"></span></button>
+          <div class="nav-mobile" id="navMobile" hidden>
+            <a class="nmob-solo" href="../../#read"><span class="nm-t">Manifesto</span></a>
+            <div class="nmob-g" role="group" aria-labelledby="navMobInitiatives">
+              <span class="nmob-k" id="navMobInitiatives">Initiatives</span>
+              <a href="../../initiatives/alexandria/" aria-current="page"><span class="nm-t">New Alexandria</span><span class="nm-s">Free open models, open data · Proposal</span></a>
+              <a href="../../initiatives/tactu/"><span class="nm-t">Tactu</span><span class="nm-s">Open Economy in practice · Early access</span></a>
+              <a href="../../initiatives/"><span class="nm-t">All initiatives</span><span class="nm-s">Three so far</span></a>
+            </div>
+            <div class="nmob-g" role="group" aria-labelledby="navMobModels">
+              <span class="nmob-k" id="navMobModels">Models</span>
+              <a href="../../models/zelo/"><span class="nm-t">Zelo</span><span class="nm-s">Omni-modal PT-BR compliance &amp; PII guard · 4.5B Apache-2.0</span></a>
+              <a href="../../models/"><span class="nm-t">All models</span><span class="nm-s">Open weights by we unfold</span></a>
+            </div>
+          </div>
+        </div>
         <a href="../../#read" data-nav="manifesto">Manifesto</a>
         <div class="nav-drop" data-nav="initiatives">
           <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="navInitiatives">Initiatives<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
@@ -108,6 +174,13 @@ if (location.hash) document.documentElement.style.scrollBehavior = "auto";
             <a href="../../initiatives/alexandria/" aria-current="page"><span class="nm-t">New Alexandria</span><span class="nm-s">Free open models, open data · Proposal</span></a>
             <a href="../../initiatives/tactu/"><span class="nm-t">Tactu</span><span class="nm-s">Open Economy in practice · Early access</span></a>
             <a href="../../initiatives/"><span class="nm-t">All initiatives</span><span class="nm-s">Three so far</span></a>
+          </div>
+        </div>
+        <div class="nav-drop" data-nav="models">
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="navModels">Models<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <div class="nav-menu" id="navModels" hidden>
+            <a href="../../models/zelo/"><span class="nm-t">Zelo</span><span class="nm-s">Omni-modal PT-BR compliance &amp; PII guard · 4.5B Apache-2.0</span></a>
+            <a href="../../models/"><span class="nm-t">All models</span><span class="nm-s">Open weights by we unfold</span></a>
           </div>
         </div>
         <button type="button" class="theme-sw" data-theme-switch hidden aria-label="Switch between night and day"><span class="ts-ico" aria-hidden="true"></span><span class="ts-t">Day</span></button>
@@ -266,6 +339,7 @@ if (location.hash) document.documentElement.style.scrollBehavior = "auto";
     <nav class="foot-links" aria-label="More">
       <a href="../../#read">Manifesto</a>
       <a href="../../initiatives/">Initiatives</a>
+      <a href="../../models/">Models</a>
       <a href="../../#invite">Stay close</a>
       <a href="../../manifesto.html">Plain-text manifesto</a>
     </nav>
@@ -357,26 +431,78 @@ window.weCapacity = function (canvas, progress) {
 // The site shell's behaviour, stamped into every page by tools/build.mjs. Edit content/partials/header.js.
 (function () {
   var bar = document.querySelector("[data-topbar]"); if (!bar) return;
-  var btn = bar.querySelector(".nav-drop-btn"), menu = btn && document.getElementById(btn.getAttribute("aria-controls"));
+  var drops = Array.prototype.slice.call(bar.querySelectorAll(".nav-drop")).map(function (el) {
+    var btn = el.querySelector(".nav-drop-btn"), menu = btn && document.getElementById(btn.getAttribute("aria-controls"));
+    return btn && menu ? { el: el, btn: btn, menu: menu } : null;
+  }).filter(Boolean);
   var links = bar.querySelector(".nav-links"), ind = bar.querySelector(".nav-ind"), items = Array.prototype.slice.call(bar.querySelectorAll("[data-nav]"));
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // the Initiatives menu: a click/keyboard disclosure, never hover
-  function setMenu(open) { btn.setAttribute("aria-expanded", open ? "true" : "false"); menu.hidden = !open; if (open) show(); }
-  if (menu) {
-    btn.addEventListener("click", function () { setMenu(menu.hidden); if (!menu.hidden) menu.querySelector("a").focus(); });
-    document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".nav-drop")) setMenu(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { setMenu(false); btn.focus(); } });
-    menu.addEventListener("focusout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest(".nav-drop")) setMenu(false); });
+  // dropdown menus (Initiatives, Models): click/keyboard disclosure, never hover
+  function setMenu(drop, open) {
+    if (open) drops.forEach(function (d) { if (d !== drop) setMenu(d, false); });
+    drop.btn.setAttribute("aria-expanded", open ? "true" : "false");
+    drop.menu.hidden = !open;
+    if (open) show();
+  }
+  function closeAll(focusBtn) {
+    drops.forEach(function (d) {
+      var wasOpen = !d.menu.hidden;
+      setMenu(d, false);
+      if (focusBtn && wasOpen) d.btn.focus();
+    });
+  }
+  function anyOpen() { return drops.some(function (d) { return !d.menu.hidden; }); }
+  if (drops.length) {
+    drops.forEach(function (d) {
+      d.btn.addEventListener("click", function () {
+        var open = d.menu.hidden;
+        setMenu(d, open);
+        if (open) { var first = d.menu.querySelector("a"); if (first) first.focus(); }
+      });
+      d.el.addEventListener("focusout", function (e) {
+        if (!e.relatedTarget || !d.el.contains(e.relatedTarget)) setMenu(d, false);
+      });
+    });
+    document.addEventListener("click", function (e) { if (anyOpen() && !e.target.closest(".nav-drop")) closeAll(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && anyOpen()) closeAll(true); });
+  }
+
+  // phones: one Menu button discloses every link (Manifesto, Initiatives, Models) in a panel under the bar
+  var mob = bar.querySelector(".nav-mob"), mobBtn = mob && mob.querySelector(".nav-menu-toggle"), mobMenu = mobBtn && document.getElementById(mobBtn.getAttribute("aria-controls"));
+  function mobOpen() { return !!mobMenu && !mobMenu.hidden; }
+  function setMobile(open, focusBtn) {
+    if (!mobMenu) return;
+    var was = mobOpen();
+    mobBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    mobMenu.hidden = !open;
+    if (open) show();
+    else if (was && focusBtn) mobBtn.focus();
+  }
+  if (mobMenu) {
+    mobBtn.addEventListener("click", function () { setMobile(!mobOpen()); });
+    // a link was chosen: close before it acts, with focus back on the button (the landing's reader returns focus to whatever opened it)
+    mobMenu.addEventListener("click", function (e) { if (e.target.closest("a")) setMobile(false, true); }, true);
+    // focus moved on past the last link: close. A tap on the panel's own ground moves focus nowhere and keeps it open
+    mob.addEventListener("focusout", function (e) { if (e.relatedTarget && !mob.contains(e.relatedTarget)) setMobile(false); });
+    document.addEventListener(window.PointerEvent ? "pointerdown" : "click", function (e) { if (mobOpen() && !mob.contains(e.target)) setMobile(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mobOpen()) setMobile(false, true); });
+    // crossing between the phone bar and the desktop bar closes whatever was open on the other side
+    var phone = window.matchMedia && window.matchMedia("(max-width: 720px)"), crossed = function () { setMobile(false); closeAll(false); };
+    if (phone) { if (phone.addEventListener) phone.addEventListener("change", crossed); else if (phone.addListener) phone.addListener(crossed); }
   }
 
   // where you are: a subpage names its section on <body data-section>; the landing follows the section on screen
-  var SECTIONS = { manifesto: ["top", "today", "oi"], econ: ["econ"], initiatives: ["initiatives"], people: ["people"], progress: ["progress"] };
+  var SECTIONS = { manifesto: ["top", "today", "oi"], econ: ["econ"], initiatives: ["initiatives"], models: ["models"], people: ["people"], progress: ["progress"] };
   var fixed = document.body.getAttribute("data-section"), current = null;
   function place() {
     var el = current && items.filter(function (i) { return i.getAttribute("data-nav") === current; })[0], t = el && (el.querySelector(".nav-drop-btn") || el);
     if (!t || !t.offsetWidth) { ind.classList.remove("on"); return; }
-    var a = links.getBoundingClientRect(), r = t.getBoundingClientRect(), w = t.querySelector("svg") ? r.width - 18 : r.width;
+    // underline the label's glyphs only: not the chevron, its gap, or the letter-spacing after the last letter
+    var n = null, a = links.getBoundingClientRect(), r = t.getBoundingClientRect();
+    for (var c = t.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.textContent.trim()) { n = c; break; }
+    if (n && document.createRange) { var rg = document.createRange(); rg.selectNodeContents(n); r = rg.getBoundingClientRect(); }
+    var w = Math.max(0, r.width - (parseFloat(getComputedStyle(t).letterSpacing) || 0));
     ind.style.width = w + "px"; ind.style.transform = "translateX(" + (r.left - a.left) + "px)"; ind.classList.add("on");
   }
   function setCurrent(k) {
@@ -396,7 +522,7 @@ window.weCapacity = function (canvas, progress) {
   var lastY = window.scrollY, turnY = lastY, dir = 0;
   function show() { bar.classList.remove("is-hidden"); }
   function onScroll() {
-    var y = window.scrollY, open = menu && !menu.hidden, d = y > lastY ? 1 : y < lastY ? -1 : 0;
+    var y = window.scrollY, open = anyOpen() || mobOpen(), d = y > lastY ? 1 : y < lastY ? -1 : 0;
     if (d && d !== dir) { dir = d; turnY = lastY; }
     bar.classList.toggle("is-scrolled", y > 24);
     if (y <= 160 || (dir < 0 && turnY - y > 8)) show();
@@ -406,6 +532,8 @@ window.weCapacity = function (canvas, progress) {
   bar.addEventListener("focusin", show);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", function () { place(); });
+  // the bar's items shift when the night/day switch appears or fonts swap in: keep the line under its label
+  if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(links);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   onScroll();
 })();
