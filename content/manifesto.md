@@ -1,6 +1,6 @@
 ---
-version: Draft 0.19
-date: 2026-10-30
+version: Draft 0.20
+date: 2026-12-09
 status: Proposed, for review. A preview, not launched.
 ---
 
