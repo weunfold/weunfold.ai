@@ -211,7 +211,7 @@
   // While a check runs, the buttons that start one are disabled, so a tap is never silently dropped.
   function setBusy(on) {
     busy = on; send.disabled = on;
-    Array.prototype.forEach.call(document.querySelectorAll(".zc-chip.try, .zs-run"), function (b) { b.disabled = on; });
+    Array.prototype.forEach.call(document.querySelectorAll(".zc-chip.try, .zs-run, .zx-try"), function (b) { b.disabled = on; });
   }
 
   function runSample(id) {
@@ -234,7 +234,7 @@
     var did = h("dd"); add(did, h("span", "vc-pill zs-v-" + s.verdict, s.verdict), document.createTextNode(s.did));
     add(dl, h("dt", null, "Who"), h("dd", null, s.who), h("dt", null, "What nearly went wrong"), h("dd", null, s.nearly),
       h("dt", null, "What Zelo did"), did, h("dt", null, "Outcome"), h("dd", null, s.outcome));
-    var run = h("button", "zs-run", "Run it live →"); run.type = "button";
+    var run = h("button", "zs-run", "Run it live →"); run.type = "button"; run.disabled = busy;
     run.addEventListener("click", function () { runSample(s.sample); });
     add(a, inChat ? h("span", "zs-label", "Illustrative story: names and numbers are invented") : null, h("h3", null, s.title), dl, h("p", "zs-measured", s.measured), run);
     return a;
@@ -256,7 +256,7 @@
     inner.appendChild(dl);
     var acts = h("div", "zx-sheet-actions");
     if (c.sample && D && has(D.samples, c.sample)) {
-      var t = h("button", "pill", "Try it live →"); t.type = "button";
+      var t = h("button", "pill zx-try", "Try it live →"); t.type = "button"; t.disabled = busy;
       t.addEventListener("click", function () { sheet.close(); runSample(c.sample); });
       acts.appendChild(t);
     }
