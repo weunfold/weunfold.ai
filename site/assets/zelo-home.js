@@ -96,7 +96,8 @@
       D.rows.forEach(function (r) {
         var best = r.cards.filter(function (c) { return c.display; })[0] || r.cards[0];
         var b = h("button", "zr-card"); b.type = "button";
-        add(b, h("span", "zr-num" + (best.display ? "" : " none"), best.display || "Not measured yet"), h("h4", null, r.title), h("p", null, r.blurb),
+        // The number belongs to one card, so its label names that card, not the whole row.
+        add(b, h("span", "zr-num" + (best.display ? "" : " none"), best.display || "Not measured yet"), h("span", "zr-on", best.display ? best.title + ", " + best.on : ""), h("h4", null, r.title), h("p", null, r.blurb),
           h("span", "zr-on", r.cards.length + " things · see the row"));
         b.addEventListener("click", function () { var t = document.getElementById("row-" + r.id); if (t) t.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); });
         add(ul, add(h("li"), b));

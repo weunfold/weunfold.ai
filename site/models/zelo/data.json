@@ -59,7 +59,7 @@
         },
         {
           "id": "verbatim",
-          "title": "Copies details, never invents them",
+          "title": "Copies details word for word",
           "line": "Every detail it reports should appear exactly as written in the message.",
           "display": "96–100%",
           "exact": "96.42%–100%",
