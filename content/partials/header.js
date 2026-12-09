@@ -1,26 +1,78 @@
 // The site shell's behaviour, stamped into every page by tools/build.mjs. Edit content/partials/header.js.
 (function () {
   var bar = document.querySelector("[data-topbar]"); if (!bar) return;
-  var btn = bar.querySelector(".nav-drop-btn"), menu = btn && document.getElementById(btn.getAttribute("aria-controls"));
+  var drops = Array.prototype.slice.call(bar.querySelectorAll(".nav-drop")).map(function (el) {
+    var btn = el.querySelector(".nav-drop-btn"), menu = btn && document.getElementById(btn.getAttribute("aria-controls"));
+    return btn && menu ? { el: el, btn: btn, menu: menu } : null;
+  }).filter(Boolean);
   var links = bar.querySelector(".nav-links"), ind = bar.querySelector(".nav-ind"), items = Array.prototype.slice.call(bar.querySelectorAll("[data-nav]"));
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // the Initiatives menu: a click/keyboard disclosure, never hover
-  function setMenu(open) { btn.setAttribute("aria-expanded", open ? "true" : "false"); menu.hidden = !open; if (open) show(); }
-  if (menu) {
-    btn.addEventListener("click", function () { setMenu(menu.hidden); if (!menu.hidden) menu.querySelector("a").focus(); });
-    document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".nav-drop")) setMenu(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { setMenu(false); btn.focus(); } });
-    menu.addEventListener("focusout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest(".nav-drop")) setMenu(false); });
+  // dropdown menus (Initiatives, Models): click/keyboard disclosure, never hover
+  function setMenu(drop, open) {
+    if (open) drops.forEach(function (d) { if (d !== drop) setMenu(d, false); });
+    drop.btn.setAttribute("aria-expanded", open ? "true" : "false");
+    drop.menu.hidden = !open;
+    if (open) show();
+  }
+  function closeAll(focusBtn) {
+    drops.forEach(function (d) {
+      var wasOpen = !d.menu.hidden;
+      setMenu(d, false);
+      if (focusBtn && wasOpen) d.btn.focus();
+    });
+  }
+  function anyOpen() { return drops.some(function (d) { return !d.menu.hidden; }); }
+  if (drops.length) {
+    drops.forEach(function (d) {
+      d.btn.addEventListener("click", function () {
+        var open = d.menu.hidden;
+        setMenu(d, open);
+        if (open) { var first = d.menu.querySelector("a"); if (first) first.focus(); }
+      });
+      d.el.addEventListener("focusout", function (e) {
+        if (!e.relatedTarget || !d.el.contains(e.relatedTarget)) setMenu(d, false);
+      });
+    });
+    document.addEventListener("click", function (e) { if (anyOpen() && !e.target.closest(".nav-drop")) closeAll(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && anyOpen()) closeAll(true); });
+  }
+
+  // phones: one Menu button discloses every link (Manifesto, Initiatives, Models) in a panel under the bar
+  var mob = bar.querySelector(".nav-mob"), mobBtn = mob && mob.querySelector(".nav-menu-toggle"), mobMenu = mobBtn && document.getElementById(mobBtn.getAttribute("aria-controls"));
+  function mobOpen() { return !!mobMenu && !mobMenu.hidden; }
+  function setMobile(open, focusBtn) {
+    if (!mobMenu) return;
+    var was = mobOpen();
+    mobBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    mobMenu.hidden = !open;
+    if (open) show();
+    else if (was && focusBtn) mobBtn.focus();
+  }
+  if (mobMenu) {
+    mobBtn.addEventListener("click", function () { setMobile(!mobOpen()); });
+    // a link was chosen: close before it acts, with focus back on the button (the landing's reader returns focus to whatever opened it)
+    mobMenu.addEventListener("click", function (e) { if (e.target.closest("a")) setMobile(false, true); }, true);
+    // focus moved on past the last link: close. A tap on the panel's own ground moves focus nowhere and keeps it open
+    mob.addEventListener("focusout", function (e) { if (e.relatedTarget && !mob.contains(e.relatedTarget)) setMobile(false); });
+    document.addEventListener(window.PointerEvent ? "pointerdown" : "click", function (e) { if (mobOpen() && !mob.contains(e.target)) setMobile(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mobOpen()) setMobile(false, true); });
+    // crossing between the phone bar and the desktop bar closes whatever was open on the other side
+    var phone = window.matchMedia && window.matchMedia("(max-width: 720px)"), crossed = function () { setMobile(false); closeAll(false); };
+    if (phone) { if (phone.addEventListener) phone.addEventListener("change", crossed); else if (phone.addListener) phone.addListener(crossed); }
   }
 
   // where you are: a subpage names its section on <body data-section>; the landing follows the section on screen
-  var SECTIONS = { manifesto: ["top", "today", "oi"], econ: ["econ"], initiatives: ["initiatives"], people: ["people"], progress: ["progress"] };
+  var SECTIONS = { manifesto: ["top", "today", "oi"], econ: ["econ"], initiatives: ["initiatives"], models: ["models"], people: ["people"], progress: ["progress"] };
   var fixed = document.body.getAttribute("data-section"), current = null;
   function place() {
     var el = current && items.filter(function (i) { return i.getAttribute("data-nav") === current; })[0], t = el && (el.querySelector(".nav-drop-btn") || el);
     if (!t || !t.offsetWidth) { ind.classList.remove("on"); return; }
-    var a = links.getBoundingClientRect(), r = t.getBoundingClientRect(), w = t.querySelector("svg") ? r.width - 18 : r.width;
+    // underline the label's glyphs only: not the chevron, its gap, or the letter-spacing after the last letter
+    var n = null, a = links.getBoundingClientRect(), r = t.getBoundingClientRect();
+    for (var c = t.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.textContent.trim()) { n = c; break; }
+    if (n && document.createRange) { var rg = document.createRange(); rg.selectNodeContents(n); r = rg.getBoundingClientRect(); }
+    var w = Math.max(0, r.width - (parseFloat(getComputedStyle(t).letterSpacing) || 0));
     ind.style.width = w + "px"; ind.style.transform = "translateX(" + (r.left - a.left) + "px)"; ind.classList.add("on");
   }
   function setCurrent(k) {
@@ -40,7 +92,7 @@
   var lastY = window.scrollY, turnY = lastY, dir = 0;
   function show() { bar.classList.remove("is-hidden"); }
   function onScroll() {
-    var y = window.scrollY, open = menu && !menu.hidden, d = y > lastY ? 1 : y < lastY ? -1 : 0;
+    var y = window.scrollY, open = anyOpen() || mobOpen(), d = y > lastY ? 1 : y < lastY ? -1 : 0;
     if (d && d !== dir) { dir = d; turnY = lastY; }
     bar.classList.toggle("is-scrolled", y > 24);
     if (y <= 160 || (dir < 0 && turnY - y > 8)) show();
@@ -50,6 +102,8 @@
   bar.addEventListener("focusin", show);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", function () { place(); });
+  // the bar's items shift when the night/day switch appears or fonts swap in: keep the line under its label
+  if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(links);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   onScroll();
 })();

@@ -39,7 +39,7 @@ These come from the landing page (`site/index.html`), which is the source of tru
 - **Materials.** The top bar is transparent at rest and becomes `bar` (ground at 82%) with `blur(14px) saturate(120%)` once content scrolls under it.
 - **Motion.** Things settle, nothing bounces: 200ms hover, 300ms borders, 450ms for anything that moves (`ease-move` cubic-bezier(0.65, 0, 0.35, 1)), 600ms fades, 650ms page crossfades. Respect reduced motion: no transitions, nothing autoplays, scenes rest on a still frame.
 - **Reading.** Long text has its own surface (`.reader`) with night, dawn and paper-day themes, 20px Spectral.
-- **Honesty.** Every figure carries its state as a chip: *Proposal* (gold), *Example*, *Not measured yet*, *Sample data*.
+- **Honesty.** Every figure carries its state as a chip: *Proposal* (gold), *Measured* (`status-done` green, on figures taken from published receipts), *Example*, *Not measured yet*, *Sample data*.
 - **Clear space and size.** Keep at least the mark's radius divided by φ clear on every side. Smallest mark: 20 px (D: 16 px); below 96 px the components switch to the small cut by themselves.
 
 ## Files
