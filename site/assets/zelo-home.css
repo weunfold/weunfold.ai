@@ -94,6 +94,21 @@ main section.zx-hero { padding-block: 0 34px; }
 .vc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 13px; padding: 9px 14px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-faint); }
 .vc-foot details summary { cursor: pointer; min-height: 24px; }
 .vc-foot pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--text-muted); }
+/* Zelo's answer in the chat: a sentence, the message as it goes out, a quiet live line with a closed drawer. */
+.zc-card .vc { border-left: 2px solid var(--line); padding-left: 13px; }
+.zc-card .vc[data-v="OK"] { border-left-color: var(--ok); } .zc-card .vc[data-v="MASK"] { border-left-color: var(--gold); }
+.zc-card .vc[data-v="BLOCK"] { border-left-color: var(--no); } .zc-card .vc[data-v="ESCALATE"] { border-left-color: var(--blue); }
+.zc-card .vc-body { padding-block: 2px 8px; }
+.vc-say { font-size: 17px !important; line-height: 1.5; }
+.zc-card .vc-foot { align-items: center; padding-block: 2px 0; border-top: 0; }
+.vc-more summary { display: inline-flex; align-items: center; min-height: 40px; color: var(--text-muted); }
+.vc-more[open] { flex-basis: 100%; }
+.vc-more > p, .vc-more > .vc-k, .vc-more > ul, .vc-more > pre { margin-top: 6px; }
+.vc-more > .vc-k { display: block; margin-top: 12px; }
+.vc-more code { color: var(--text); }
+.zc-err .vc-more summary { font-family: var(--font-mono); font-size: 11.5px; }
+.zc-err pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--text-muted); }
+.zc-user mark { background: color-mix(in oklab, var(--gold) 24%, transparent); color: inherit; padding: 0 2px; }
 
 /* ---------- catalogue rows ---------- */
 .zr { padding-block: 0; margin-top: 40px; }

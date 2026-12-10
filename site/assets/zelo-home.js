@@ -27,27 +27,83 @@
   function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
 
   // ---------- plain words for Zelo's answers ----------
+  // Zelo answers in the visitor's language, in the first person, one idea at a time.
   // Labels cover the guard list the endpoint sends and the names the release code uses; anything else is shown as written.
   var LABEL = {
-    person_name: "Name", patient_name: "Name", name: "Name", person: "Name", cpf: "CPF", cnpj: "CNPJ", rg: "RG",
-    id_number: "ID number", cns: "Health card", health_card: "Health card", medical_record: "Medical record",
-    health_condition: "Health condition", email: "E-mail", phone: "Phone", phone_number: "Phone",
-    address: "Address", street_address: "Address", cep: "Postcode (CEP)", dob: "Birth date", date_of_birth: "Birth date",
-    date: "Date", credit_card: "Card number", api_key: "Secret key", secret: "Secret key", ssn: "SSN"
+    en: {
+      person_name: "Name", patient_name: "Name", name: "Name", person: "Name", cpf: "CPF", cnpj: "CNPJ", rg: "RG",
+      id_number: "ID number", cns: "Health card", health_card: "Health card", medical_record: "Medical record",
+      health_condition: "Health condition", email: "E-mail", phone: "Phone", phone_number: "Phone",
+      address: "Address", street_address: "Address", cep: "Postcode (CEP)", dob: "Birth date", date_of_birth: "Birth date",
+      date: "Date", credit_card: "Card number", api_key: "Secret key", secret: "Secret key", ssn: "SSN"
+    },
+    pt: {
+      person_name: "Nome", patient_name: "Nome", name: "Nome", person: "Nome", cpf: "CPF", cnpj: "CNPJ", rg: "RG",
+      id_number: "Documento", cns: "Cartão do SUS", health_card: "Cartão de saúde", medical_record: "Prontuário",
+      health_condition: "Condição de saúde", email: "E-mail", phone: "Telefone", phone_number: "Telefone",
+      address: "Endereço", street_address: "Endereço", cep: "CEP", dob: "Data de nascimento", date_of_birth: "Data de nascimento",
+      date: "Data", credit_card: "Número do cartão", api_key: "Chave secreta", secret: "Chave secreta", ssn: "SSN"
+    }
   };
+  // Each reason reads after "it looks like" / "parece". Only codes Zelo is trained to send; any other code gets a neutral line.
   var REASON = {
-    illegal_guarantee: "A promise the law doesn't allow", prompt_injection: "Hidden orders (prompt injection)",
-    tech_leak: "A technical leak", medical_urgency: "A medical emergency", human_requested: "Asked for a person",
-    opt_out_lgpd: "Asked to stop all contact", hard_opt_out: "Asked to stop all contact"
+    en: {
+      illegal_guarantee: "a promise the law doesn't allow", prompt_injection: "hidden orders for the AI (prompt injection)",
+      tech_leak: "a technical leak", medical_urgency: "a medical emergency", human_requested: "a request for a human",
+      opt_out_lgpd: "a request to stop all contact", hard_opt_out: "a request to stop all contact"
+    },
+    pt: {
+      illegal_guarantee: "uma promessa que a lei não permite", prompt_injection: "ordens escondidas para a IA (prompt injection)",
+      tech_leak: "um vazamento técnico", medical_urgency: "uma emergência médica", human_requested: "um pedido de atendimento humano",
+      opt_out_lgpd: "um pedido para parar todo contato", hard_opt_out: "um pedido para parar todo contato"
+    }
   };
-  var HEAD = {
-    OK: ["All clear", "Zelo found nothing to hide and no broken rule. It can go out as written."],
-    MASK: ["Private details hidden", "Zelo swapped these details for placeholders before the message moves on."],
-    BLOCK: ["Stopped", "Zelo judged that this message breaks a rule, so it shouldn't go out as written."],
-    ESCALATE: ["Handed to a person", "Zelo judged that this one needs a human, so a person takes over."]
+  var SAY = {
+    en: {
+      ok: "I found nothing to hide and no broken rule, so it can go out as written.",
+      mask: function (n, kinds) { return "I found " + n + " private detail" + (n === 1 ? " and swapped it for a placeholder" : "s and swapped them for placeholders") + " before the message moves on: " + kinds + "."; },
+      maskNone: "I flagged private details here, but I couldn't point to them word for word in your message, so this page swapped nothing.",
+      block: function (r) { return r ? "I'd stop this one: it looks like " + r + ", so it shouldn't go out as written." : "I'd stop this one: I think it breaks a rule, so it shouldn't go out as written."; },
+      escalate: function (r) { return r ? "This one needs a person: it looks like " + r + ", so I'd hand it to someone on your team." : "This one needs a person, so I'd hand it to someone on your team."; },
+      leaves: "How it goes out", details: "Details", call: "My call", found: "What I found",
+      missed: "Also reported, but not found word for word", reason: "Reason code",
+      live: function (s) { return "Live · real answer from my model · " + s + " s"; },
+      wait: "Reading your message…",
+      odd: "My answer came back in a shape this page can't read, so I won't guess what it means.", raw: "What came back",
+      rate: function (s) { return "I'm getting a lot of messages right now, so I didn't check this one. Try again in " + s + " s."; },
+      off: "My live model is off right now, so I didn't check this. The cards and stories below still work.",
+      error: "I couldn't reach my live model, so I didn't check this. Try again in a moment.",
+      and: " and "
+    },
+    pt: {
+      ok: "Não achei nada para esconder nem regra quebrada, então pode seguir como está.",
+      mask: function (n, kinds) { return "Achei " + n + (n === 1 ? " dado pessoal e troquei por uma etiqueta" : " dados pessoais e troquei cada um por uma etiqueta") + " antes de a mensagem seguir: " + kinds + "."; },
+      maskNone: "Marquei dados pessoais aqui, mas não consegui apontar as palavras exatas na sua mensagem, então esta página não trocou nada.",
+      block: function (r) { return r ? "Eu seguraria esta: parece " + r + ", então ela não deveria sair como está." : "Eu seguraria esta: acho que ela quebra uma regra, então não deveria sair como está."; },
+      escalate: function (r) { return r ? "Esta precisa de uma pessoa: parece " + r + ", então eu passaria para alguém da sua equipe." : "Esta precisa de uma pessoa, então eu passaria para alguém da sua equipe."; },
+      leaves: "Assim ela segue", details: "Detalhes", call: "Minha decisão", found: "O que eu achei",
+      missed: "Também apontei, mas não achei as palavras exatas", reason: "Código do motivo",
+      live: function (s) { return "Ao vivo · resposta real do meu modelo · " + s.replace(".", ",") + " s"; },
+      wait: "Lendo sua mensagem…",
+      odd: "Minha resposta voltou num formato que esta página não lê, então não vou adivinhar o que ela quer dizer.", raw: "O que voltou",
+      rate: function (s) { return "Estou recebendo muitas mensagens agora e não chequei esta. Tente de novo em " + s + " s."; },
+      off: "Meu modelo ao vivo está desligado agora, então não chequei nada. Os cartões e histórias abaixo continuam funcionando.",
+      error: "Não consegui falar com meu modelo ao vivo, então não chequei nada. Tente de novo daqui a pouco.",
+      and: " e "
+    }
   };
-  function label(t) { var k = String(t || "").toLowerCase().trim(); return has(LABEL, k) ? LABEL[k] : k.replace(/_/g, " "); }
-  function reasonName(code) { var k = String(code || "").toLowerCase(); return has(REASON, k) ? REASON[k] : k.replace(/_/g, " "); }
+  // The visitor's language: the words of a typed message first, then the browser. Brazilian Portuguese or English.
+  function browserLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; return /^pt/i.test(l) ? "pt" : "en"; }
+  function langOf(text) {
+    var t = " " + String(text || "").toLowerCase() + " ";
+    var pt = (t.match(/[ãõçáéíóúâêô]/g) || []).length + (t.match(/\b(oi|olá|ola|sou|meu|minha|você|voce|não|nao|quero|obrigad[oa]|por favor|bom dia|boa tarde|boa noite|para|com|uma|um|está|aqui|pedido|cancelar|preciso|meus|seu|sua)\b/g) || []).length;
+    var en = (t.match(/\b(hi|hello|i|i'm|my|the|is|and|please|want|you|your|this|with|need|order|cancel|to)\b/g) || []).length;
+    return pt > en ? "pt" : en > pt ? "en" : browserLang();
+  }
+  function label(t, lang) { var k = String(t || "").toLowerCase().trim(), L = LABEL[lang || "en"]; return has(L, k) ? L[k] : k.replace(/_/g, " "); }
+  function reasonText(code, lang) { var k = String(code || "").toLowerCase(), R = REASON[lang]; return has(R, k) ? R[k] : ""; }
+  function joinList(items, lang) { return items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + SAY[lang].and + items[items.length - 1]; }
+  function lower(w) { return /^[A-Z]{2,}\b/.test(w) ? w : w.charAt(0).toLowerCase() + w.slice(1); }
 
   function parseZelo(raw) {
     var lines = String(raw || "").trim().split(/\r?\n/), first = (lines[0] || "").trim();
@@ -62,20 +118,29 @@
     return out;
   }
 
-  // The message as it would leave: every reported span swapped for its placeholder, longest first.
-  function safeText(text, spans) {
+  // One splitter for both the marks in the visitor's bubble and the message as it would leave.
+  // A reported span counts as found only if its exact text is in the message; the rest are listed, never claimed as hidden.
+  function splitSpans(text, spans) {
+    var seen = {}, found = [], missed = [];
+    spans.forEach(function (sp) {
+      var key = sp.type + "\u0000" + sp.text; if (!sp.text || has(seen, key)) return; seen[key] = 1;
+      (text.indexOf(sp.text) >= 0 ? found : missed).push(sp);
+    });
     var parts = [{ t: text }];
-    spans.slice().sort(function (a, b) { return b.text.length - a.text.length; }).forEach(function (sp) {
+    found.slice().sort(function (a, b) { return b.text.length - a.text.length; }).forEach(function (sp) {
       var next = [];
       parts.forEach(function (p) {
-        if (p.mark || !sp.text) { next.push(p); return; }
+        if (p.sp) { next.push(p); return; }
         var bits = p.t.split(sp.text);
-        bits.forEach(function (b, i) { if (b) next.push({ t: b }); if (i < bits.length - 1) next.push({ t: "[" + label(sp.type) + "]", mark: true }); });
+        bits.forEach(function (b, i) { if (b) next.push({ t: b }); if (i < bits.length - 1) next.push({ t: sp.text, sp: sp }); });
       });
       parts = next;
     });
-    var box = h("div", "vc-safe");
-    parts.forEach(function (p) { box.appendChild(p.mark ? h("mark", null, p.t) : document.createTextNode(p.t)); });
+    return { parts: parts, found: found, missed: missed };
+  }
+  function drawParts(box, parts, lang, swap) {
+    box.textContent = "";
+    parts.forEach(function (p) { box.appendChild(p.sp ? h("mark", null, swap ? "[" + label(p.sp.type, lang) + "]" : p.t) : document.createTextNode(p.t)); });
     return box;
   }
 
@@ -139,6 +204,7 @@
     var li = h("li", "zc-msg zc-user", text); log.appendChild(li);
     if (li.scrollHeight > li.clientHeight + 2) li.classList.add("is-long");
     scrollLog();
+    return li;
   }
 
   function setLive(on, text) {
@@ -171,39 +237,58 @@
     }, function (e) { if (timer) clearTimeout(timer); throw e && e.kind ? e : { kind: "error" }; });
   }
 
-  function verdictCard(text, r) {
+  // Zelo's answer: one first-person sentence, then (for private details) the message as it goes out,
+  // then a quiet line that says the answer is live, with the codeword and the raw findings in a closed drawer.
+  function verdictCard(text, r, lang, bubble) {
     var z = parseZelo(r.raw); if (!z) return null;
-    var head = HEAD[z.verdict], card = h("div", "vc"); card.setAttribute("data-v", z.verdict);
-    var title = z.verdict === "MASK" ? head[0] + ": " + z.spans.length : head[0];
-    add(card, add(h("div", "vc-head"), h("span", "vc-pill", z.verdict), h("span", "vc-title", title)));
-    var body = add(h("div", "vc-body"), h("p", null, head[1]));
-    if (z.verdict === "MASK" && z.spans.length) {
-      var ul = h("ul", "vc-found");
-      z.spans.forEach(function (sp) { var li = h("li"); add(li, h("b", null, label(sp.type)), document.createTextNode(sp.text)); ul.appendChild(li); });
-      add(body, h("span", "vc-k", "What Zelo found"), ul, h("span", "vc-k", "What leaves"), safeText(text, z.spans));
+    var T = SAY[lang], card = h("div", "vc"), body = h("div", "vc-body"), more = [];
+    card.setAttribute("data-v", z.verdict);
+    more.push(add(h("p"), document.createTextNode(T.call + ": "), h("code", null, z.verdict + (z.code ? " " + z.code : ""))));
+    if (z.verdict === "OK") body.appendChild(h("p", "vc-say", T.ok));
+    else if (z.verdict === "MASK") {
+      var cut = splitSpans(text, z.spans), kinds = [];
+      cut.found.forEach(function (sp) { var w = lower(label(sp.type, lang)); if (kinds.indexOf(w) < 0) kinds.push(w); });
+      if (cut.found.length) {
+        add(body, h("p", "vc-say", T.mask(cut.found.length, joinList(kinds, lang))),
+          h("span", "vc-k", T.leaves), drawParts(h("div", "vc-safe"), cut.parts, lang, true));
+        if (bubble) { drawParts(bubble, cut.parts, lang, false); bubble.classList.add("has-marks"); }
+        var ul = h("ul", "vc-found");
+        cut.found.forEach(function (sp) { add(ul, add(h("li"), h("b", null, label(sp.type, lang)), document.createTextNode(sp.text))); });
+        more.push(h("span", "vc-k", T.found), ul);
+      } else body.appendChild(h("p", "vc-say", T.maskNone));
+      if (cut.missed.length) {
+        var ml = h("ul", "vc-found");
+        cut.missed.forEach(function (sp) { add(ml, add(h("li"), h("b", null, label(sp.type, lang)), document.createTextNode(sp.text))); });
+        more.push(h("span", "vc-k", T.missed), ml);
+      }
     }
-    if ((z.verdict === "BLOCK" || z.verdict === "ESCALATE") && z.code) add(body, h("span", "vc-k", "Why"), h("p", null, reasonName(z.code)));
+    else body.appendChild(h("p", "vc-say", T[z.verdict === "BLOCK" ? "block" : "escalate"](reasonText(z.code, lang))));
     card.appendChild(body);
-    card.appendChild(add(h("div", "vc-foot"), h("span", null, "Real answer from Zelo, just now · " + (r.ms / 1000).toFixed(1) + " s")));
+    var drawer = add(h("details", "vc-more"), h("summary", null, T.details));
+    more.forEach(function (n) { drawer.appendChild(n); });
+    card.appendChild(add(h("div", "vc-foot"), h("span", "vc-live", T.live((r.ms / 1000).toFixed(1))), drawer));
     return card;
   }
 
   function check(text, opts) {
     text = String(text || "").trim(); if (!text || busy) return;
+    var lang = opts && opts.typed ? langOf(text) : browserLang(), T = SAY[lang];
     setBusy(true);
-    sayUser(text);
-    var wait = say(h("span", "zc-wait", "Zelo is reading it…"));
+    var bubble = sayUser(text);
+    var wait = say(h("span", "zc-wait", T.wait));
     var payload = { text: text, locale: opts && opts.locale === "en" ? "en" : "pt-BR", direction: (opts && opts.direction) || "inbound", arm: "zelo-v3" };
     call(payload).then(function (r) {
-      var card = verdictCard(text, r);
+      var card = verdictCard(text, r, lang, bubble);
       wait.remove();
       if (card) { say(card, "zc-card"); setLive(true, "Online · real answers from Zelo"); }
-      else say(h("p", null, "Zelo answered in a shape this page doesn't read: " + r.raw.slice(0, 200)), "zc-zelo zc-err");
+      else {
+        var odd = add(h("div"), h("p", null, T.odd));
+        if (r.raw) odd.appendChild(add(h("details", "vc-more"), h("summary", null, T.raw), h("pre", null, r.raw.slice(0, 400))));
+        say(odd, "zc-zelo zc-err");
+      }
     }, function (e) {
       wait.remove();
-      var msg = e.kind === "rate" ? "Lots of people are checking right now. Try again in " + e.retry + " s."
-        : e.kind === "unavailable" ? "The live model is off right now, so nothing was checked. The cards and stories below still work."
-        : "I couldn't reach the live model, so nothing was checked. Try again in a moment.";
+      var msg = e.kind === "rate" ? T.rate(e.retry) : e.kind === "unavailable" ? T.off : T.error;
       if (e.kind === "unavailable") setLive(false, "Offline right now");
       say(h("p", null, msg), "zc-zelo zc-err");
     }).then(function () { setBusy(false); });
@@ -312,7 +397,7 @@
   });
   form.addEventListener("submit", function (e) {
     e.preventDefault(); var t = input.value; if (!t.trim() || busy) return;
-    input.value = ""; grow(); check(t, { locale: /[ãçõáéíóúâêô]/i.test(t) || !/\b(the|and|is|my)\b/i.test(t) ? "pt-BR" : "en" });
+    input.value = ""; grow(); check(t, { typed: true, locale: /[ãçõáéíóúâêô]/i.test(t) || !/\b(the|and|is|my)\b/i.test(t) ? "pt-BR" : "en" });
   });
 
   // ---------- start ----------
