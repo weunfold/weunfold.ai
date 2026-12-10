@@ -94,8 +94,8 @@
   };
   // The visitor's language: the words of a typed message first, then the browser. Brazilian Portuguese or English.
   function browserLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; return /^pt/i.test(l) ? "pt" : "en"; }
-  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por favor bom boa dia tarde noite para pra com uma um está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas sim agora hoje amanhã".split(" ");
-  var EN_WORDS = "hi hello hey i i'm im my me the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today".split(" ");
+  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por bom boa dia tarde noite para pra com uma está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas sim agora hoje amanhã".split(" ");
+  var EN_WORDS = "hi hello hey i i'm im my me the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today in our of for it on at we be have do not yes was will".split(" ");
   function langOf(text) {
     var t = String(text || "").toLowerCase().replace(/\S+@\S+|(?:https?:\/\/|www\.)\S+|\S+\.(?:com|br|net|org|io)(?:\.br)?\b\S*/g, " ");
     var pt = (t.match(/[ãõçáéíóúâêô]/g) || []).length, en = 0;
@@ -128,13 +128,13 @@
       var key = sp.type + "\u0000" + sp.text; if (!sp.text || has(seen, key)) return; seen[key] = 1;
       (text.indexOf(sp.text) >= 0 ? found : missed).push(sp);
     });
-    found.forEach(function (sp) { for (var i = text.indexOf(sp.text); i >= 0; i = text.indexOf(sp.text, i + sp.text.length)) rs.push({ s: i, e: i + sp.text.length, sp: sp }); });
+    found.forEach(function (sp) { for (var i = text.indexOf(sp.text); i >= 0; i = text.indexOf(sp.text, i + 1)) rs.push({ s: i, e: i + sp.text.length, sp: sp }); });
     rs.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
     rs.forEach(function (r) { var m = merged[merged.length - 1]; if (m && r.s < m.e) { if (r.e > m.e) m.e = r.e; } else merged.push({ s: r.s, e: r.e, sp: r.sp }); });
     merged.forEach(function (m) {
       if (m.s > at) parts.push({ t: text.slice(at, m.s) });
       var t = text.slice(m.s, m.e); parts.push({ t: t, sp: m.sp }); at = m.e;
-      if (!hidden.some(function (x) { return x.text === t; })) hidden.push({ type: m.sp.type, text: t });
+      hidden.push({ type: m.sp.type, text: t });
     });
     if (at < text.length) parts.push({ t: text.slice(at) });
     return { parts: parts, found: found, missed: missed, hidden: hidden };
@@ -225,7 +225,7 @@
       method: "POST", cache: "no-store", signal: ctrl ? ctrl.signal : undefined,
       headers: { "Content-Type": "application/json", Accept: "text/event-stream, application/json" }, body: JSON.stringify(payload)
     }).then(function (res) {
-      if (res.status === 429) { var ra = parseInt(res.headers.get("Retry-After"), 10); throw { kind: "rate", retry: ra > 0 ? ra : null }; }
+      if (res.status === 429) { var rh = String(res.headers.get("Retry-After") || "").trim(), ra = /^\d{1,5}$/.test(rh) ? Number(rh) : 0; throw { kind: "rate", retry: ra > 0 && ra <= 86400 ? ra : null }; }
       if (!res.ok) throw { kind: res.status === 501 || res.status === 503 ? "unavailable" : "error" };
       return res.text();
     }).then(function (body) {
