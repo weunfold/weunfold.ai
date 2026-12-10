@@ -166,10 +166,10 @@
     var box = h("p", "zt-msg");
     a.parts.forEach(function (p) {
       if (!p.tag) { box.appendChild(document.createTextNode(p.t)); return; }
-      if (mode === "tags") { box.appendChild(h("mark", "zt-tag", p.tag)); return; }
-      var m = h("mark", (mode === "raw" ? "zt-raw" : "zt-found") + (p.t.length <= 24 ? " zt-nb" : ""));
-      if (mode === "mark") m.appendChild(h("small", null, label(p.type)));
-      m.appendChild(document.createTextNode(p.t)); box.appendChild(m);
+      if (mode === "tags") { box.appendChild(h("mark", "zt-tag" + (p.tag.length <= 24 ? " zt-nb" : ""), p.tag)); return; }
+      var m = h("mark", mode === "raw" ? "zt-raw" : "zt-found");
+      if (mode === "mark") { var l = label(p.type); m.appendChild(h("small", l.length <= 16 ? "zt-nb" : null, l)); }
+      m.appendChild(p.t.length <= 24 ? h("span", "zt-nb", p.t) : document.createTextNode(p.t)); box.appendChild(m);
     });
     return box;
   }
@@ -190,7 +190,7 @@
     reset.hidden = ta.value.trim() === sample.text.trim();
     reset.addEventListener("click", function () { ta.value = sample.text; els.draft = null; reset.hidden = true; grow(); ta.focus(); });
     add(body, lab, ta, notice, add(row, goB, reset));
-    requestAnimationFrame(grow);
+    els.grow = grow; requestAnimationFrame(grow);
   }
 
   function drawStop2(body) {
@@ -234,7 +234,7 @@
     if (a.verdict === "OK") add(body, msgBox(a, "tags"), h("p", "zt-lead", C.s3.ok));
     else if (a.verdict === "MASK") add(body, msgBox(a, "tags"), h("p", "zt-lead", C.s3.maskNone));
     else add(body, h("p", "zt-lead", C.s3[a.verdict.toLowerCase()]), h("p", null, C.s3.stopHere));
-    if (!f.sample) {
+    if (!f.sample && (a.verdict === "BLOCK" || a.verdict === "ESCALATE")) {
       var b = h("button", "pill ghost zt-sample", C.s3.sample); b.type = "button";
       b.addEventListener("click", function () { S.flow = { a: recordedSample(), sample: true }; S.view = "on"; draw(); focusStop(); });
       add(body, add(h("div", "zt-row"), b));
@@ -295,7 +295,7 @@
     if (S.stop > 1 && S.stop < 4 && can(S.stop + 1) && !S.busy) { var next = h("button", "pill zt-next", C.next); next.type = "button"; next.addEventListener("click", function () { go(S.stop + 1); }); foot.appendChild(next); }
     if (foot.children.length) card.appendChild(foot);
     add(app, nav, card);
-    els.card = card; els.title = title; els.nav = nav;
+    els.card = card; els.title = title; els.nav = nav; if (S.stop !== 1) els.grow = null;
   }
 
   function start(d) {
@@ -310,5 +310,6 @@
     draw();
   }
 
+  window.addEventListener("resize", function () { if (els.grow) els.grow(); });
   fetch(DATA, { cache: "no-cache" }).then(function (r) { return r.json(); }).then(start, function () {});
 })();

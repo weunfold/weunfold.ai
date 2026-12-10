@@ -514,7 +514,7 @@
         "block": "Parada: o Zelo julgou que esta mensagem quebra uma regra, então ela não deveria sair como está.",
         "escalate": "Passada para uma pessoa: o Zelo julgou que esta precisa de um humano, então uma pessoa assume.",
         "why_label": "Motivo: {r}.",
-        "weak": "O Zelo pega a maioria dos dados, não todos.",
+        "weak": "O Zelo pode deixar passar dados.",
         "weakLink": "Veja os pontos fracos"
       },
       "s3": {
@@ -591,7 +591,7 @@
         "block": "Stopped: Zelo judged that this message breaks a rule, so it shouldn't go out as written.",
         "escalate": "Handed to a person: Zelo judged that this one needs a human, so a person takes over.",
         "why_label": "Why: {r}.",
-        "weak": "Zelo catches most details, not all.",
+        "weak": "Zelo can miss details.",
         "weakLink": "See the weak spots"
       },
       "s3": {
