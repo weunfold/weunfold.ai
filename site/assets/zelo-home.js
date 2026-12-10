@@ -94,8 +94,8 @@
   };
   // The visitor's language: the words of a typed message first, then the browser. Brazilian Portuguese or English.
   function browserLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; return /^pt/i.test(l) ? "pt" : "en"; }
-  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por bom boa dia tarde noite para pra com uma está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas sim agora hoje amanhã".split(" ");
-  var EN_WORDS = "hi hello hey i i'm im my me the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today in our of for it on at we be have do not yes was will".split(" ");
+  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por bom boa dia tarde noite para pra com uma está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas sim agora hoje amanhã do da dos das na".split(" ");
+  var EN_WORDS = "hi hello hey i i'm im my the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today in our of for it on at we be have not yes was will".split(" ");
   function langOf(text) {
     var t = String(text || "").toLowerCase().replace(/\S+@\S+|(?:https?:\/\/|www\.)\S+|\S+\.(?:com|br|net|org|io)(?:\.br)?\b\S*/g, " ");
     var pt = (t.match(/[ãõçáéíóúâêô]/g) || []).length, en = 0;
@@ -225,7 +225,7 @@
       method: "POST", cache: "no-store", signal: ctrl ? ctrl.signal : undefined,
       headers: { "Content-Type": "application/json", Accept: "text/event-stream, application/json" }, body: JSON.stringify(payload)
     }).then(function (res) {
-      if (res.status === 429) { var rh = String(res.headers.get("Retry-After") || "").trim(), ra = /^\d{1,5}$/.test(rh) ? Number(rh) : 0; throw { kind: "rate", retry: ra > 0 && ra <= 86400 ? ra : null }; }
+      if (res.status === 429) { var rh = String(res.headers.get("Retry-After") || "").trim(), ra = /^\d+$/.test(rh) ? Number(rh) : 0; throw { kind: "rate", retry: Number.isSafeInteger(ra) && ra > 0 ? ra : null }; }
       if (!res.ok) throw { kind: res.status === 501 || res.status === 503 ? "unavailable" : "error" };
       return res.text();
     }).then(function (body) {
