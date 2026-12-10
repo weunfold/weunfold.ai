@@ -70,15 +70,15 @@
       live: function (s) { return "Live answer · " + s + " s"; },
       wait: "Reading your message…",
       odd: "My answer came back in a shape this page can't read, so I won't guess what it means.", raw: "What came back",
-      rate: function (s) { return "I'm getting a lot of messages right now, so I didn't check this one. Try again in " + s + " s."; },
+      rate: function (s) { return "I'm getting a lot of messages right now, so I didn't check this one. " + (s ? "Try again in " + s + " s." : "Try again in a moment."); },
       off: "My live model is off right now, so I didn't check this. The cards and stories below still work.",
       error: "I couldn't reach my live model, so I didn't check this. Try again in a moment.",
       and: " and "
     },
     pt: {
       ok: "Não achei nada para esconder nem regra quebrada, então pode seguir como está.",
-      mask: function (n, kinds) { return "Achei " + n + (n === 1 ? " dado pessoal e troquei por uma etiqueta" : " dados pessoais e troquei cada um por uma etiqueta") + " antes de a mensagem seguir: " + kinds + "."; },
-      maskNone: "Marquei dados pessoais aqui, mas não consegui apontar as palavras exatas na sua mensagem, então esta página não trocou nada.",
+      mask: function (n, kinds) { return "Achei " + n + (n === 1 ? " dado privado e troquei por uma etiqueta" : " dados privados e troquei cada um por uma etiqueta") + " antes de a mensagem seguir: " + kinds + "."; },
+      maskNone: "Marquei dados privados aqui, mas não consegui apontar as palavras exatas na sua mensagem, então esta página não trocou nada.",
       block: function (r) { return r ? "Eu seguraria esta: parece " + r + ", então ela não deveria sair como está." : "Eu seguraria esta: acho que ela quebra uma regra, então não deveria sair como está."; },
       escalate: function (r) { return r ? "Esta precisa de uma pessoa: parece " + r + ", então eu passaria para alguém da sua equipe." : "Esta precisa de uma pessoa, então eu passaria para alguém da sua equipe."; },
       leaves: "Assim ela segue", details: "Detalhes", call: "Minha decisão", found: "O que eu achei",
@@ -86,7 +86,7 @@
       live: function (s) { return "Resposta ao vivo · " + s.replace(".", ",") + " s"; },
       wait: "Lendo sua mensagem…",
       odd: "Minha resposta voltou num formato que esta página não lê, então não vou adivinhar o que ela quer dizer.", raw: "O que voltou",
-      rate: function (s) { return "Estou recebendo muitas mensagens agora e não chequei esta. Tente de novo em " + s + " s."; },
+      rate: function (s) { return "Estou recebendo muitas mensagens agora e não chequei esta. " + (s ? "Tente de novo em " + s + " s." : "Tente de novo daqui a pouco."); },
       off: "Meu modelo ao vivo está desligado agora, então não chequei nada. Os cartões e histórias abaixo continuam funcionando.",
       error: "Não consegui falar com meu modelo ao vivo, então não chequei nada. Tente de novo daqui a pouco.",
       and: " e "
@@ -94,10 +94,12 @@
   };
   // The visitor's language: the words of a typed message first, then the browser. Brazilian Portuguese or English.
   function browserLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; return /^pt/i.test(l) ? "pt" : "en"; }
+  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por favor bom boa dia tarde noite para pra com uma um está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas sim agora hoje amanhã".split(" ");
+  var EN_WORDS = "hi hello hey i i'm im my me the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today".split(" ");
   function langOf(text) {
-    var t = " " + String(text || "").toLowerCase() + " ";
-    var pt = (t.match(/[ãõçáéíóúâêô]/g) || []).length + (t.match(/\b(oi|olá|ola|sou|meu|minha|você|voce|não|nao|quero|obrigad[oa]|por favor|bom dia|boa tarde|boa noite|para|com|uma|um|está|aqui|pedido|cancelar|preciso|meus|seu|sua)\b/g) || []).length;
-    var en = (t.match(/\b(hi|hello|i|i'm|my|the|is|and|please|want|you|your|this|with|need|order|cancel|to)\b/g) || []).length;
+    var t = String(text || "").toLowerCase().replace(/\S+@\S+|(?:https?:\/\/|www\.)\S+|\S+\.(?:com|br|net|org|io)(?:\.br)?\b\S*/g, " ");
+    var pt = (t.match(/[ãõçáéíóúâêô]/g) || []).length, en = 0;
+    t.split(/[^a-zà-ÿ']+/).forEach(function (w) { if (!w) return; if (PT_WORDS.indexOf(w) >= 0) pt++; if (EN_WORDS.indexOf(w) >= 0) en++; });
     return pt > en ? "pt" : en > pt ? "en" : browserLang();
   }
   function label(t, lang) { var k = String(t || "").toLowerCase().trim(), L = LABEL[lang || "en"]; return has(L, k) ? L[k] : k.replace(/_/g, " "); }
@@ -121,26 +123,29 @@
   // One splitter for both the marks in the visitor's bubble and the message as it would leave.
   // A reported span counts as found only if its exact text is in the message; the rest are listed, never claimed as hidden.
   function splitSpans(text, spans) {
-    var seen = {}, found = [], missed = [];
+    var seen = {}, found = [], missed = [], rs = [], merged = [], parts = [], hidden = [], at = 0;
     spans.forEach(function (sp) {
       var key = sp.type + "\u0000" + sp.text; if (!sp.text || has(seen, key)) return; seen[key] = 1;
       (text.indexOf(sp.text) >= 0 ? found : missed).push(sp);
     });
-    var parts = [{ t: text }];
-    found.slice().sort(function (a, b) { return b.text.length - a.text.length; }).forEach(function (sp) {
-      var next = [];
-      parts.forEach(function (p) {
-        if (p.sp) { next.push(p); return; }
-        var bits = p.t.split(sp.text);
-        bits.forEach(function (b, i) { if (b) next.push({ t: b }); if (i < bits.length - 1) next.push({ t: sp.text, sp: sp }); });
-      });
-      parts = next;
+    found.forEach(function (sp) { for (var i = text.indexOf(sp.text); i >= 0; i = text.indexOf(sp.text, i + sp.text.length)) rs.push({ s: i, e: i + sp.text.length, sp: sp }); });
+    rs.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+    rs.forEach(function (r) { var m = merged[merged.length - 1]; if (m && r.s < m.e) { if (r.e > m.e) m.e = r.e; } else merged.push({ s: r.s, e: r.e, sp: r.sp }); });
+    merged.forEach(function (m) {
+      if (m.s > at) parts.push({ t: text.slice(at, m.s) });
+      var t = text.slice(m.s, m.e); parts.push({ t: t, sp: m.sp }); at = m.e;
+      if (!hidden.some(function (x) { return x.text === t; })) hidden.push({ type: m.sp.type, text: t });
     });
-    return { parts: parts, found: found, missed: missed };
+    if (at < text.length) parts.push({ t: text.slice(at) });
+    return { parts: parts, found: found, missed: missed, hidden: hidden };
   }
   function drawParts(box, parts, lang, swap) {
     box.textContent = "";
-    parts.forEach(function (p) { box.appendChild(p.sp ? h("mark", null, swap ? "[" + label(p.sp.type, lang) + "]" : p.t) : document.createTextNode(p.t)); });
+    parts.forEach(function (p) { if (!p.sp) { box.appendChild(document.createTextNode(p.t)); return; }
+      var m = h("mark", null, swap ? "[" + label(p.sp.type, lang) + "]" : p.t);
+      if (swap && has(LABEL[lang], String(p.sp.type || "").toLowerCase().trim())) m.className = "is-known";
+      box.appendChild(m);
+    });
     return box;
   }
 
@@ -220,7 +225,7 @@
       method: "POST", cache: "no-store", signal: ctrl ? ctrl.signal : undefined,
       headers: { "Content-Type": "application/json", Accept: "text/event-stream, application/json" }, body: JSON.stringify(payload)
     }).then(function (res) {
-      if (res.status === 429) { var ra = parseInt(res.headers.get("Retry-After"), 10); throw { kind: "rate", retry: isNaN(ra) ? 30 : ra }; }
+      if (res.status === 429) { var ra = parseInt(res.headers.get("Retry-After"), 10); throw { kind: "rate", retry: ra > 0 ? ra : null }; }
       if (!res.ok) throw { kind: res.status === 501 || res.status === 503 ? "unavailable" : "error" };
       return res.text();
     }).then(function (body) {
@@ -247,18 +252,18 @@
     if (z.verdict === "OK") body.appendChild(h("p", "vc-say", T.ok));
     else if (z.verdict === "MASK") {
       var cut = splitSpans(text, z.spans), kinds = [];
-      cut.found.forEach(function (sp) { var w = lower(label(sp.type, lang)); if (kinds.indexOf(w) < 0) kinds.push(w); });
-      if (cut.found.length) {
-        add(body, h("p", "vc-say", T.mask(cut.found.length, joinList(kinds, lang))),
+      cut.hidden.forEach(function (sp) { var w = lower(label(sp.type, lang)); if (kinds.indexOf(w) < 0) kinds.push(w); });
+      if (cut.hidden.length) {
+        add(body, h("p", "vc-say", T.mask(cut.hidden.length, joinList(kinds, lang))),
           h("span", "vc-k", T.leaves), drawParts(h("div", "vc-safe"), cut.parts, lang, true));
         if (bubble) { drawParts(bubble, cut.parts, lang, false); bubble.classList.add("has-marks"); }
         var ul = h("ul", "vc-found");
-        cut.found.forEach(function (sp) { add(ul, add(h("li"), h("b", null, label(sp.type, lang)), document.createTextNode(sp.text))); });
+        cut.found.forEach(function (sp) { add(ul, add(h("li"), h("b", null, label(sp.type, lang)), h("span", null, sp.text))); });
         more.push(h("span", "vc-k", T.found), ul);
       } else body.appendChild(h("p", "vc-say", T.maskNone));
       if (cut.missed.length) {
         var ml = h("ul", "vc-found");
-        cut.missed.forEach(function (sp) { add(ml, add(h("li"), h("b", null, label(sp.type, lang)), document.createTextNode(sp.text))); });
+        cut.missed.forEach(function (sp) { add(ml, add(h("li"), h("b", null, label(sp.type, lang)), h("span", null, sp.text))); });
         more.push(h("span", "vc-k", T.missed), ml);
       }
     }

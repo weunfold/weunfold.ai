@@ -106,7 +106,8 @@ main section.zx-hero { padding-block: 0 34px; }
 .vc-more summary::-webkit-details-marker { display: none; }
 .vc-more summary::after { content: "▾"; color: var(--text-muted); }
 .vc-more[open] summary::after { content: "▴"; }
-.zc-card .vc-safe mark { white-space: nowrap; color: var(--text); background: color-mix(in oklab, var(--gold) 32%, transparent); }
+.zc-card .vc-safe mark.is-known { white-space: nowrap; }
+.zc-card .vc-safe mark { overflow-wrap: anywhere; color: var(--text); background: color-mix(in oklab, var(--gold) 32%, transparent); }
 .vc-more[open] { flex-basis: 100%; }
 .vc-more > p, .vc-more > .vc-k, .vc-more > ul, .vc-more > pre { margin-top: 6px; }
 .vc-more > .vc-k { display: block; margin-top: 12px; }
