@@ -166,10 +166,11 @@
     var box = h("p", "zt-msg");
     a.parts.forEach(function (p) {
       if (!p.tag) { box.appendChild(document.createTextNode(p.t)); return; }
-      if (mode === "tags") { box.appendChild(h("mark", "zt-tag" + (p.tag.length <= 24 ? " zt-nb" : ""), p.tag)); return; }
+      if (mode === "tags") { box.appendChild(h("mark", "zt-tag" + (p.tag.length <= 20 ? " zt-nb" : ""), p.tag)); return; }
       var m = h("mark", mode === "raw" ? "zt-raw" : "zt-found");
-      if (mode === "mark") { var l = label(p.type); m.appendChild(h("small", l.length <= 16 ? "zt-nb" : null, l)); }
-      m.appendChild(p.t.length <= 24 ? h("span", "zt-nb", p.t) : document.createTextNode(p.t)); box.appendChild(m);
+      // a real space between the label and the value, so the pair can break there (and copies as "E-mail ana@…")
+      if (mode === "mark") { var l = label(p.type); m.appendChild(h("small", l.length <= 16 ? "zt-nb" : null, l)); m.appendChild(document.createTextNode(" ")); }
+      m.appendChild(p.t.length <= 19 ? h("span", "zt-nb", p.t) : document.createTextNode(p.t)); box.appendChild(m);
     });
     return box;
   }
@@ -275,6 +276,8 @@
   }
 
   function draw() {
+    // a check that ends while the visitor edits stop 1 redraws it: keep their focus and cursor
+    var ae = document.activeElement, keep = ae && ae.id === "ztMsg" ? [ae.selectionStart, ae.selectionEnd] : null;
     var app = els.app; app.textContent = "";
     var nav = h("ol", "zt-nav"); nav.setAttribute("aria-label", C.nav);
     C.stops.forEach(function (title, i) {
@@ -296,6 +299,8 @@
     if (foot.children.length) card.appendChild(foot);
     add(app, nav, card);
     els.card = card; els.title = title; els.nav = nav; if (S.stop !== 1) els.grow = null;
+    var ta = keep && document.getElementById("ztMsg");
+    if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(keep[0], keep[1]); }
   }
 
   function start(d) {
