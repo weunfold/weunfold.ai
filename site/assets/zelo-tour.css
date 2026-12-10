@@ -1,0 +1,79 @@
+/* /models/zelo/: the "how it works with an AI agent" tour (zelo-tour.js). Uses the tokens of sub.css and zelo-home.css.
+   One stop on screen at a time; square frames, hairlines, no shadows. Phone first. */
+.zt [hidden] { display: none !important; }
+.zt { border-top: 1px solid var(--line); }
+.zt .sec-head { margin-bottom: 21px; }
+.zt-fallback { color: var(--text-muted); }
+
+/* the four stops, as numbered buttons */
+.zt-nav { display: flex; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; scroll-margin-top: calc(var(--topbar-h, 73px) + 12px); }
+.zt-nav li { flex: 1 1 0; max-width: 72px; }
+.zt-nav button { width: 100%; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 14px; cursor: pointer; }
+.zt-nav button[aria-current="step"] { border-color: var(--gold); color: var(--gold); background: color-mix(in oklab, var(--gold) 10%, transparent); }
+.zt-nav button:disabled { opacity: 0.6; color: var(--text-faint); border-style: dashed; cursor: default; }
+
+/* one stop */
+.zt-stop { border: 1px solid var(--line); background: var(--panel); padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; max-width: 760px; scroll-margin-top: 84px; min-width: 0; }
+.zt-step { margin: 0; }
+.zt-stop h3 { margin: 0; font-weight: 400; font-size: clamp(24px, 6vw, 32px); line-height: 1.2; color: var(--text); outline: none; }
+.zt-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.zt-body p { margin: 0; }
+.zt-lead { font-size: 17px; line-height: 1.5; color: var(--text); max-width: 56ch; }
+.zt-k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+.zt-fine { font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.zt-fine a, .zt-rfc { color: var(--text); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.zt-row, .zt-foot { display: flex; flex-wrap: wrap; gap: 10px; }
+.zt-foot { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+.zt-foot .zt-next { margin-left: auto; }
+.zt .pill { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: normal; text-align: center; max-width: 100%; }
+.zt .pill:disabled { opacity: 0.5; cursor: default; }
+
+/* the customer's message (stop 1 is editable) and the message as it moves on */
+.zt-input, .zt-msg { width: 100%; box-sizing: border-box; background: var(--surface-raised); border: 1px solid var(--line); padding: 12px 14px; font-family: var(--font-mono); font-size: 16px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
+.zt-input { resize: vertical; min-height: 9.5em; border-radius: 0; overflow: hidden; }
+.zt-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.zt-msg { font-size: 14.5px; }
+.zt-notice { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.zt-msg mark { padding: 0 2px; overflow-wrap: anywhere; }
+.zt-found { background: color-mix(in oklab, var(--gold) 20%, transparent); color: var(--text); }
+.zt-found small { font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-right: 1px; }
+:root[data-mode="day"] .zt-found { background: color-mix(in oklab, var(--gold) 12%, transparent); }
+/* short values (a phone, a CPF) stay on one line; long ones (an e-mail) may wrap anywhere */
+.zt-msg .zt-nb { white-space: nowrap; }
+.zt-tag { background: color-mix(in oklab, var(--gold) 24%, transparent); color: var(--gold); }
+:root[data-mode="day"] .zt-tag { background: color-mix(in oklab, var(--gold) 12%, transparent); color: var(--text); }
+.zt-raw { background: color-mix(in oklab, var(--no) 22%, transparent); color: var(--text); }
+
+/* labels: live, recorded example, nothing checked, Alex's cofre */
+.zt-badge { align-self: flex-start; display: inline-flex; align-items: baseline; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.45; letter-spacing: 0.02em; padding: 6px 10px; border: 1px dashed var(--line); color: var(--text-muted); max-width: 100%; }
+.zt-badge::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); transform: translateY(-1px); }
+.zt-live { border-style: solid; color: var(--text); }
+.zt-live::before { background: var(--ok); }
+.zt-nothing { border-color: var(--no); }
+.zt-nothing::before { background: var(--no); }
+.zt-wait { font-family: var(--font-mono); font-size: 13px; color: var(--text-muted); }
+.zt-verdict { display: flex; flex-direction: column; gap: 6px; border-left: 2px solid var(--gold); padding-left: 12px; font-size: 16px; line-height: 1.5; color: var(--text); }
+.zt-verdict[data-v="OK"] { border-color: var(--ok); }
+.zt-verdict[data-v="BLOCK"] { border-color: var(--no); }
+.zt-verdict[data-v="ESCALATE"] { border-color: var(--blue); }
+
+/* stop 3: Sem Zelo / Com Zelo */
+.zt-switch { display: inline-flex; align-self: flex-start; border: 1px solid var(--line); }
+.zt-switch button { min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; cursor: pointer; }
+.zt-switch button + button { border-left: 1px solid var(--line); }
+.zt-switch button[aria-pressed="true"] { background: color-mix(in oklab, var(--gold) 14%, transparent); color: var(--text); }
+.zt-switch button[data-view="off"][aria-pressed="true"] { background: color-mix(in oklab, var(--no) 16%, transparent); }
+
+/* stop 4: the cofre and the written agent reply */
+.zt-vault { border: 1px solid color-mix(in oklab, var(--gold) 55%, var(--line)); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.zt-vault dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.zt-vault dl > div { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 4px 14px; align-items: baseline; }
+.zt-vault dt { font-family: var(--font-mono); font-size: 13px; color: var(--gold); overflow-wrap: anywhere; }
+.zt-vault dd { margin: 0; font-family: var(--font-mono); font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; }
+.zt-agent { display: flex; flex-direction: column; gap: 8px; }
+.zt-reply { border-left: 2px solid var(--blue); }
+
+@media (max-width: 360px) {
+  .zt-stop { padding: 16px 13px; }
+  .zt-vault dl > div { grid-template-columns: minmax(0, 1fr); }
+}
