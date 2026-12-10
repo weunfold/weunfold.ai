@@ -70,7 +70,7 @@
       live: function (s) { return "Live answer · " + s + " s"; },
       wait: "Reading your message…",
       odd: "My answer came back in a shape this page can't read, so I won't guess what it means.", raw: "What came back",
-      rate: function (s) { return "I'm getting a lot of messages right now, so I didn't check this one. " + (s ? "Try again in " + s + " s." : "Try again in a moment."); },
+      rate: function (s) { return "I'm getting a lot of messages right now, so I didn't check this one. " + (s === null ? "Try again in a moment." : s === 0 ? "Try again now." : "Try again in " + s + " s."); },
       off: "My live model is off right now, so I didn't check this. The cards and stories below still work.",
       error: "I couldn't reach my live model, so I didn't check this. Try again in a moment.",
       and: " and "
@@ -86,7 +86,7 @@
       live: function (s) { return "Resposta ao vivo · " + s.replace(".", ",") + " s"; },
       wait: "Lendo sua mensagem…",
       odd: "Minha resposta voltou num formato que esta página não lê, então não vou adivinhar o que ela quer dizer.", raw: "O que voltou",
-      rate: function (s) { return "Estou recebendo muitas mensagens agora e não chequei esta. " + (s ? "Tente de novo em " + s + " s." : "Tente de novo daqui a pouco."); },
+      rate: function (s) { return "Estou recebendo muitas mensagens agora e não chequei esta. " + (s === null ? "Tente de novo daqui a pouco." : s === 0 ? "Tente de novo agora." : "Tente de novo em " + s + " s."); },
       off: "Meu modelo ao vivo está desligado agora, então não chequei nada. Os cartões e histórias abaixo continuam funcionando.",
       error: "Não consegui falar com meu modelo ao vivo, então não chequei nada. Tente de novo daqui a pouco.",
       and: " e "
@@ -94,8 +94,9 @@
   };
   // The visitor's language: the words of a typed message first, then the browser. Brazilian Portuguese or English.
   function browserLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; return /^pt/i.test(l) ? "pt" : "en"; }
-  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por bom boa dia tarde noite para pra com uma está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas sim agora hoje amanhã do da dos das na".split(" ");
-  var EN_WORDS = "hi hello hey i i'm im my the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today in our of for it on at we be have not yes was will".split(" ");
+  // Cue words only; a word that is valid in both languages (do, me, for, sim, a, no…) is in neither list, and a tie follows the browser.
+  var PT_WORDS = "oi olá ola sou meu minha meus minhas você voce vocês não nao quero queria gostaria obrigado obrigada por bom boa dia tarde noite para pra com uma está esta estou aqui pedido cancelar preciso seu sua pode posso falar comigo ajuda tudo bem quando onde como porque também então tenho mas agora hoje amanhã da dos das na".split(" ");
+  var EN_WORDS = "hi hello hey i i'm im my the is are and please want need you your this that with order cancel to can could would what how talk help again thanks thank today in our of it on at we be have not yes was will".split(" ");
   function langOf(text) {
     var t = String(text || "").toLowerCase().replace(/\S+@\S+|(?:https?:\/\/|www\.)\S+|\S+\.(?:com|br|net|org|io)(?:\.br)?\b\S*/g, " ");
     var pt = (t.match(/[ãõçáéíóúâêô]/g) || []).length, en = 0;
@@ -225,7 +226,7 @@
       method: "POST", cache: "no-store", signal: ctrl ? ctrl.signal : undefined,
       headers: { "Content-Type": "application/json", Accept: "text/event-stream, application/json" }, body: JSON.stringify(payload)
     }).then(function (res) {
-      if (res.status === 429) { var rh = String(res.headers.get("Retry-After") || "").trim(), ra = /^\d+$/.test(rh) ? Number(rh) : 0; throw { kind: "rate", retry: Number.isSafeInteger(ra) && ra > 0 ? ra : null }; }
+      if (res.status === 429) { var rh = String(res.headers.get("Retry-After") || "").trim(), ra = /^\d+$/.test(rh) ? Number(rh) : NaN; throw { kind: "rate", retry: Number.isSafeInteger(ra) ? ra : null }; }
       if (!res.ok) throw { kind: res.status === 501 || res.status === 503 ? "unavailable" : "error" };
       return res.text();
     }).then(function (body) {
