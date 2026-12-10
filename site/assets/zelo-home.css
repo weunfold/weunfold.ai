@@ -101,7 +101,12 @@ main section.zx-hero { padding-block: 0 34px; }
 .zc-card .vc-body { padding-block: 2px 8px; }
 .vc-say { font-size: 17px !important; line-height: 1.5; }
 .zc-card .vc-foot { align-items: center; padding-block: 2px 0; border-top: 0; }
-.vc-more summary { display: inline-flex; align-items: center; min-height: 40px; color: var(--text-muted); }
+.vc-live { white-space: nowrap; }
+.vc-more summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); color: var(--text); list-style: none; }
+.vc-more summary::-webkit-details-marker { display: none; }
+.vc-more summary::after { content: "▾"; color: var(--text-muted); }
+.vc-more[open] summary::after { content: "▴"; }
+.zc-card .vc-safe mark { white-space: nowrap; color: var(--text); background: color-mix(in oklab, var(--gold) 32%, transparent); }
 .vc-more[open] { flex-basis: 100%; }
 .vc-more > p, .vc-more > .vc-k, .vc-more > ul, .vc-more > pre { margin-top: 6px; }
 .vc-more > .vc-k { display: block; margin-top: 12px; }
