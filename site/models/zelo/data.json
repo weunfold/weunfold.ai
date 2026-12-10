@@ -466,5 +466,165 @@
       "title": "Hard calls stay with people",
       "text": "Legal questions and medical decisions belong to qualified people. Every test used made-up messages, so try it on your own cases first."
     }
-  ]
+  ],
+  "tour": {
+    "sample": "whatsapp",
+    "recorded": "MASK\nperson_name: Ana Souza\ncpf: 123.456.789-00\nemail: ana.souza@exemplo.com.br\nphone: (11) 98888-0000",
+    "rfc": "https://github.com/automagik-si/alex/blob/dev/docs/rfcs/0003-dataguard-and-system1-pipeline.md",
+    "limits": "builders/#limits",
+    "pt": {
+      "eyebrow": "Como funciona",
+      "title": "Como funciona com um agente de IA",
+      "intro": "Uma conversa inventada, em quatro passos: o que um agente de IA recebe quando o Zelo lê a mensagem antes.",
+      "stepOf": "Passo {n} de 4",
+      "nav": "Passos do tour",
+      "back": "Voltar",
+      "next": "Próximo",
+      "stops": [
+        "Um cliente escreve",
+        "O Zelo lê antes de qualquer IA",
+        "O agente de IA recebe só etiquetas",
+        "Os dados ficam no cofre"
+      ],
+      "s1": {
+        "lead": "Um cliente manda esta mensagem no WhatsApp. Os dados são inventados. Você pode trocar por um texto seu, também inventado.",
+        "from": "Cliente, no WhatsApp",
+        "input": "Mensagem do cliente",
+        "notice": "As mensagens enviadas aqui podem ser salvas e usadas para melhorar nossos modelos abertos. Use só dados inventados, nunca dados pessoais reais.",
+        "go": "Checar com o Zelo",
+        "reset": "Voltar ao exemplo"
+      },
+      "s2": {
+        "lead": "Antes de qualquer IA ver a mensagem, o Zelo lê e marca os dados que achou.",
+        "wait": "O Zelo está lendo…",
+        "live": "Ao vivo · resposta real do Zelo · {s} s",
+        "example": "Exemplo: resposta gravada do Zelo para esta mensagem, porque o modelo ao vivo {why}.",
+        "nothing": "Nada foi checado, porque o modelo ao vivo {why}. Os passos 3 e 4 mostram a mensagem de exemplo.",
+        "why": {
+          "rate": "está recebendo muitas mensagens agora",
+          "off": "está desligado agora",
+          "error": "não respondeu agora",
+          "odd": "respondeu num formato que esta página não lê"
+        },
+        "mask1": "O Zelo achou 1 dado para esconder: {kinds}.",
+        "mask": "O Zelo achou {n} dados para esconder: {kinds}.",
+        "maskNone": "O Zelo apontou dados privados, mas nenhum aparece com as mesmas palavras na mensagem, então esta página não marcou nada.",
+        "missed": "Também apontou, sem as mesmas palavras na mensagem: {kinds}.",
+        "ok": "O Zelo não achou nenhum dado para esconder.",
+        "block": "Parada: o Zelo julgou que esta mensagem quebra uma regra, então ela não deveria sair como está.",
+        "escalate": "Passada para uma pessoa: o Zelo julgou que esta precisa de um humano, então uma pessoa assume.",
+        "why_label": "Motivo: {r}.",
+        "weak": "O Zelo pega a maioria dos dados, não todos.",
+        "weakLink": "Veja os pontos fracos"
+      },
+      "s3": {
+        "label": "Exemplo de como o cofre do Alex funciona",
+        "sampleNote": "Com a mensagem de exemplo:",
+        "lead": "O agente de IA recebe a mensagem com etiquetas no lugar dos dados que o Zelo achou. O resto segue como foi escrito.",
+        "switch": "Ver a mensagem",
+        "off": "Sem Zelo",
+        "on": "Com Zelo",
+        "toOff": "Vai assim para a IA, o CRM e os logs, com os dados reais:",
+        "toOn": "Vai assim para o agente de IA:",
+        "ok": "O Zelo não achou nenhum dado para esconder. A mensagem segue como foi escrita.",
+        "maskNone": "Nada foi trocado: nenhum dado apontado aparece com as mesmas palavras na mensagem.",
+        "block": "Parada: uma mensagem bloqueada nunca sai.",
+        "escalate": "Passada para uma pessoa: um caso escalado vai para uma pessoa.",
+        "stopHere": "Por isso este exemplo para aqui: sem resposta do agente e sem cofre.",
+        "sample": "Ver com o exemplo"
+      },
+      "s4": {
+        "label": "Exemplo de como o cofre do Alex funciona",
+        "lead": "No Alex (Automagik), este cofre é o guardião de dados (data guard): os valores ficam só na memória, nesta conversa, e são apagados quando ela acaba. A IA nunca vê os dados que o Zelo achou.",
+        "rfc": "Como o guardião de dados funciona: RFC 0003 do Alex",
+        "vault": "Cofre desta conversa",
+        "tag": "Etiqueta",
+        "value": "Valor",
+        "reply": "O agente responde só com as etiquetas (resposta escrita, não ao vivo):",
+        "replyName": "Oi, {name}!",
+        "replyHi": "Oi!",
+        "replyGot": "Anotei {tags}.",
+        "replyEnd": "Vou seguir com o seu pedido e te aviso por aqui.",
+        "and": " e ",
+        "site": "Este site não coloca o seu texto no cofre do Alex. O aviso do passo 1 continua valendo."
+      }
+    },
+    "en": {
+      "eyebrow": "How it works",
+      "title": "How it works with an AI agent",
+      "intro": "One made-up conversation in four stops: what an AI agent receives when Zelo reads the message first.",
+      "stepOf": "Stop {n} of 4",
+      "nav": "Tour stops",
+      "back": "Back",
+      "next": "Next",
+      "stops": [
+        "A customer writes",
+        "Zelo reads it before any AI",
+        "The AI agent gets only tags",
+        "The details stay in the cofre"
+      ],
+      "s1": {
+        "lead": "A customer sends this on WhatsApp. The details are made up. You can swap in your own text, made up too.",
+        "from": "Customer, on WhatsApp",
+        "input": "The customer's message",
+        "notice": "Messages sent here may be saved and used to improve our open models. Use made-up data only, never real personal details.",
+        "go": "Check it with Zelo",
+        "reset": "Back to the sample"
+      },
+      "s2": {
+        "lead": "Before any AI sees the message, Zelo reads it and marks the details it found.",
+        "wait": "Zelo is reading it…",
+        "live": "Live · real answer from Zelo · {s} s",
+        "example": "Example: Zelo's recorded answer for this message, because the live model {why}.",
+        "nothing": "Nothing was checked, because the live model {why}. Stops 3 and 4 show the sample message.",
+        "why": {
+          "rate": "is getting a lot of messages right now",
+          "off": "is off right now",
+          "error": "didn't answer just now",
+          "odd": "answered in a shape this page can't read"
+        },
+        "mask1": "Zelo found 1 detail to hide: {kinds}.",
+        "mask": "Zelo found {n} details to hide: {kinds}.",
+        "maskNone": "Zelo flagged private details, but none of them appears word for word in the message, so this page marked nothing.",
+        "missed": "Also flagged, but not word for word in the message: {kinds}.",
+        "ok": "Zelo found no details to hide.",
+        "block": "Stopped: Zelo judged that this message breaks a rule, so it shouldn't go out as written.",
+        "escalate": "Handed to a person: Zelo judged that this one needs a human, so a person takes over.",
+        "why_label": "Why: {r}.",
+        "weak": "Zelo catches most details, not all.",
+        "weakLink": "See the weak spots"
+      },
+      "s3": {
+        "label": "Example of how Alex's cofre works",
+        "sampleNote": "With the sample message:",
+        "lead": "The AI agent gets the message with tags in place of the details Zelo found. The rest stays as written.",
+        "switch": "See the message",
+        "off": "Without Zelo",
+        "on": "With Zelo",
+        "toOff": "Goes like this to the AI, the CRM and the logs, with the real details:",
+        "toOn": "Goes like this to the AI agent:",
+        "ok": "Zelo found no details to hide. The message goes through as written.",
+        "maskNone": "Nothing was swapped: none of the flagged details appears word for word in the message.",
+        "block": "Stopped: a blocked message never leaves.",
+        "escalate": "Handed to a person: an escalated case goes to a person.",
+        "stopHere": "So this example stops here: no agent reply and no cofre.",
+        "sample": "See it with the sample"
+      },
+      "s4": {
+        "label": "Example of how Alex's cofre works",
+        "lead": "Cofre is Portuguese for vault. In Alex (Automagik), this cofre is the data guard: the values live only in memory, for this conversation, and are wiped when it ends. The AI never sees the details Zelo found.",
+        "rfc": "How the data guard works: Alex's RFC 0003",
+        "vault": "This conversation's cofre",
+        "tag": "Tag",
+        "value": "Value",
+        "reply": "The agent replies with the tags only (a written reply, not live):",
+        "replyName": "Hi, {name}!",
+        "replyHi": "Hi!",
+        "replyGot": "I've noted {tags}.",
+        "replyEnd": "I'll go ahead with your request and let you know here.",
+        "and": " and ",
+        "site": "This website doesn't put your text in Alex's cofre. The notice in stop 1 still applies."
+      }
+    }
+  }
 }

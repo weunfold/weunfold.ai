@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap">
 <link rel="stylesheet" href="../../assets/sub.css">
 <link rel="stylesheet" href="../../assets/zelo-home.css">
+<link rel="stylesheet" href="../../assets/zelo-tour.css">
 <script data-build="head">
 // Runs first, in <head>: a page opened at #section must not smooth-scroll through everything above it.
 if (location.hash) document.documentElement.style.scrollBehavior = "auto";
@@ -248,6 +249,17 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
       </div>
     </section>
 
+    <!-- how it works with an AI agent: a four-stop tour, one live check (zelo-tour.js; copy in data.json "tour") -->
+    <section class="zt" id="how-it-works" aria-labelledby="ztTitle" data-tour>
+      <div class="sec-head">
+        <p class="eyebrow" data-tour-eyebrow>How it works</p>
+        <h2 id="ztTitle" data-tour-title>How it works with an AI agent</h2>
+        <p data-tour-intro>One made-up conversation in four stops: what an AI agent receives when Zelo reads the message first.</p>
+      </div>
+      <div class="zt-app" data-tour-app hidden></div>
+      <p class="zt-fallback" data-tour-fallback>The tour needs JavaScript. The seven-situation workbench is on the <a href="builders/">builders page</a>.</p>
+    </section>
+
     <!-- what "zelada" means -->
     <section class="zx-zelada" aria-labelledby="zeladaTitle">
       <h2 id="zeladaTitle"><i>Zelada?</i> One less thing to worry about.</h2>
@@ -472,5 +484,6 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
 })();
 </script>
 <script src="../../assets/zelo-home.js" defer></script>
+<script src="../../assets/zelo-tour.js" defer></script>
 </body>
 </html>
