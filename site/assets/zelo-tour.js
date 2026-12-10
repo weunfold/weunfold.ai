@@ -180,15 +180,17 @@
     var id = "ztMsg", lab = h("label", "zt-k", C.s1.from); lab.setAttribute("for", id);
     var ta = h("textarea", "zt-input"); ta.id = id; ta.rows = 5; ta.maxLength = 1200; ta.value = els.draft != null ? els.draft : sample.text;
     ta.setAttribute("aria-describedby", "ztNotice"); ta.setAttribute("aria-label", C.s1.input);
-    ta.addEventListener("input", function () { els.draft = ta.value; reset.hidden = ta.value.trim() === sample.text.trim(); });
+    function grow() { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
+    ta.addEventListener("input", function () { els.draft = ta.value; reset.hidden = ta.value.trim() === sample.text.trim(); grow(); });
     var notice = h("p", "zt-notice", C.s1.notice); notice.id = "ztNotice";
     var row = h("div", "zt-row");
     var goB = h("button", "pill zt-go", C.s1.go); goB.type = "button"; goB.disabled = S.busy;
     goB.addEventListener("click", function () { if (!ta.value.trim()) { ta.value = sample.text; els.draft = null; } check(ta.value); });
     var reset = h("button", "pill ghost zt-reset", C.s1.reset); reset.type = "button";
     reset.hidden = ta.value.trim() === sample.text.trim();
-    reset.addEventListener("click", function () { ta.value = sample.text; els.draft = null; reset.hidden = true; ta.focus(); });
+    reset.addEventListener("click", function () { ta.value = sample.text; els.draft = null; reset.hidden = true; grow(); ta.focus(); });
     add(body, lab, ta, notice, add(row, goB, reset));
+    requestAnimationFrame(grow);
   }
 
   function drawStop2(body) {
@@ -266,9 +268,9 @@
   }
   function go(n) { if (can(n)) { S.stop = n; draw(); focusStop(); } }
   function focusStop() {
-    var t = els.card; if (!t) return;
-    var r = t.getBoundingClientRect();
-    if (r.top < 0 || r.top > window.innerHeight * 0.6) t.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
+    var t = els.nav; if (!t) return;
+    var r = t.getBoundingClientRect(), bar = document.querySelector(".topbar"), top = bar ? bar.getBoundingClientRect().bottom : 0;
+    if (r.top < top || r.top > window.innerHeight * 0.6) t.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
     if (els.title) els.title.focus({ preventScroll: true });
   }
 
@@ -293,7 +295,7 @@
     if (S.stop > 1 && S.stop < 4 && can(S.stop + 1) && !S.busy) { var next = h("button", "pill zt-next", C.next); next.type = "button"; next.addEventListener("click", function () { go(S.stop + 1); }); foot.appendChild(next); }
     if (foot.children.length) card.appendChild(foot);
     add(app, nav, card);
-    els.card = card; els.title = title;
+    els.card = card; els.title = title; els.nav = nav;
   }
 
   function start(d) {

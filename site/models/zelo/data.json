@@ -497,7 +497,7 @@
       "s2": {
         "lead": "Antes de qualquer IA ver a mensagem, o Zelo lê e marca os dados que achou.",
         "wait": "O Zelo está lendo…",
-        "live": "Ao vivo · resposta real do Zelo · {s} s",
+        "live": "Ao vivo · resposta real do Zelo · {s} s",
         "example": "Exemplo: resposta gravada do Zelo para esta mensagem, porque o modelo ao vivo {why}.",
         "nothing": "Nada foi checado, porque o modelo ao vivo {why}. Os passos 3 e 4 mostram a mensagem de exemplo.",
         "why": {
@@ -528,8 +528,8 @@
         "toOn": "Vai assim para o agente de IA:",
         "ok": "O Zelo não achou nenhum dado para esconder. A mensagem segue como foi escrita.",
         "maskNone": "Nada foi trocado: nenhum dado apontado aparece com as mesmas palavras na mensagem.",
-        "block": "Parada: uma mensagem bloqueada nunca sai.",
-        "escalate": "Passada para uma pessoa: um caso escalado vai para uma pessoa.",
+        "block": "Uma mensagem bloqueada nunca sai.",
+        "escalate": "Um caso escalado vai para uma pessoa.",
         "stopHere": "Por isso este exemplo para aqui: sem resposta do agente e sem cofre.",
         "sample": "Ver com o exemplo"
       },
@@ -574,7 +574,7 @@
       "s2": {
         "lead": "Before any AI sees the message, Zelo reads it and marks the details it found.",
         "wait": "Zelo is reading it…",
-        "live": "Live · real answer from Zelo · {s} s",
+        "live": "Live · real answer from Zelo · {s} s",
         "example": "Example: Zelo's recorded answer for this message, because the live model {why}.",
         "nothing": "Nothing was checked, because the live model {why}. Stops 3 and 4 show the sample message.",
         "why": {
@@ -605,8 +605,8 @@
         "toOn": "Goes like this to the AI agent:",
         "ok": "Zelo found no details to hide. The message goes through as written.",
         "maskNone": "Nothing was swapped: none of the flagged details appears word for word in the message.",
-        "block": "Stopped: a blocked message never leaves.",
-        "escalate": "Handed to a person: an escalated case goes to a person.",
+        "block": "A blocked message never leaves.",
+        "escalate": "An escalated case goes to a person.",
         "stopHere": "So this example stops here: no agent reply and no cofre.",
         "sample": "See it with the sample"
       },

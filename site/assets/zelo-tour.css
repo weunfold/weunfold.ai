@@ -6,11 +6,11 @@
 .zt-fallback { color: var(--text-muted); }
 
 /* the four stops, as numbered buttons */
-.zt-nav { display: flex; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.zt-nav { display: flex; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; scroll-margin-top: calc(var(--topbar-h, 73px) + 12px); }
 .zt-nav li { flex: 1 1 0; max-width: 72px; }
 .zt-nav button { width: 100%; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 14px; cursor: pointer; }
 .zt-nav button[aria-current="step"] { border-color: var(--gold); color: var(--gold); background: color-mix(in oklab, var(--gold) 10%, transparent); }
-.zt-nav button:disabled { opacity: 0.4; cursor: default; }
+.zt-nav button:disabled { opacity: 0.6; color: var(--text-faint); border-style: dashed; cursor: default; }
 
 /* one stop */
 .zt-stop { border: 1px solid var(--line); background: var(--panel); padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; max-width: 760px; scroll-margin-top: 84px; min-width: 0; }
@@ -30,13 +30,14 @@
 
 /* the customer's message (stop 1 is editable) and the message as it moves on */
 .zt-input, .zt-msg { width: 100%; box-sizing: border-box; background: var(--surface-raised); border: 1px solid var(--line); padding: 12px 14px; font-family: var(--font-mono); font-size: 16px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
-.zt-input { resize: vertical; min-height: 9.5em; border-radius: 0; }
+.zt-input { resize: vertical; min-height: 9.5em; border-radius: 0; overflow: hidden; }
 .zt-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .zt-msg { font-size: 14.5px; }
 .zt-notice { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
 .zt-msg mark { padding: 0 2px; overflow-wrap: anywhere; }
 .zt-found { background: color-mix(in oklab, var(--gold) 20%, transparent); color: var(--text); }
-.zt-found small { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-right: 5px; }
+.zt-found small { font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--gold); margin-right: 5px; }
+:root[data-mode="day"] .zt-found { background: color-mix(in oklab, var(--gold) 12%, transparent); }
 .zt-tag { background: color-mix(in oklab, var(--gold) 24%, transparent); color: var(--gold); }
 .zt-raw { background: color-mix(in oklab, var(--no) 22%, transparent); color: var(--text); }
 
