@@ -38,6 +38,8 @@
 .zt-found { background: color-mix(in oklab, var(--gold) 20%, transparent); color: var(--text); }
 .zt-found small { font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--gold); margin-right: 5px; }
 :root[data-mode="day"] .zt-found { background: color-mix(in oklab, var(--gold) 12%, transparent); }
+/* short values (a phone, a CPF) stay on one line; long ones (an e-mail) may wrap anywhere */
+.zt-msg mark.zt-nb, .zt-tag { white-space: nowrap; }
 .zt-tag { background: color-mix(in oklab, var(--gold) 24%, transparent); color: var(--gold); }
 .zt-raw { background: color-mix(in oklab, var(--no) 22%, transparent); color: var(--text); }
 

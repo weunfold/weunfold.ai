@@ -167,7 +167,7 @@
     a.parts.forEach(function (p) {
       if (!p.tag) { box.appendChild(document.createTextNode(p.t)); return; }
       if (mode === "tags") { box.appendChild(h("mark", "zt-tag", p.tag)); return; }
-      var m = h("mark", mode === "raw" ? "zt-raw" : "zt-found");
+      var m = h("mark", (mode === "raw" ? "zt-raw" : "zt-found") + (p.t.length <= 24 ? " zt-nb" : ""));
       if (mode === "mark") m.appendChild(h("small", null, label(p.type)));
       m.appendChild(document.createTextNode(p.t)); box.appendChild(m);
     });
