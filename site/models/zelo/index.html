@@ -9,10 +9,43 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap">
 <link rel="stylesheet" href="../../assets/sub.css">
 <link rel="stylesheet" href="../../assets/zelo-home.css">
+<link rel="stylesheet" href="../../assets/zelo-demos.css">
 <link rel="stylesheet" href="../../assets/zelo-tour.css">
 <script data-build="head">
 // Runs first, in <head>: a page opened at #section must not smooth-scroll through everything above it.
 if (location.hash) document.documentElement.style.scrollBehavior = "auto";
+</script>
+<script>
+// The page's language before first paint: en, pt (Brazilian Portuguese) or es (Latin American Spanish).
+// Order: ?lang= in the address (a shared link), then the visitor's own choice, then the browser's languages, then English.
+// ZeloShell holds this page's words for the shared top bar and footer, which every other page shows in English.
+(function () {
+  var r = document.documentElement, ok = { en: 1, pt: 1, es: 1 }, l = null, q = /[?&]lang=([A-Za-z-]+)/.exec(location.search);
+  if (q) { l = q[1].toLowerCase().slice(0, 2); if (!ok[l]) l = null; }
+  if (!l) { try { l = localStorage.getItem("wu-zelo-lang"); } catch (e) {} if (!ok[l]) l = null; }
+  if (!l) {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length && !l; i++) { var c = String(list[i]).toLowerCase().slice(0, 2); if (ok[c]) l = c; }
+  }
+  l = l || "en";
+  r.setAttribute("data-lang", l); r.lang = l === "pt" ? "pt-BR" : l;
+  var SHELL = /*shell:start*/{"pt": {"text": {"Menu": "Menu", "Manifesto": "Manifesto", "Initiatives": "Iniciativas", "Free open models, open data · Proposal": "Modelos abertos gratuitos, dados abertos · Proposta", "Open Economy in practice · Early access": "Economia Aberta na prática · Acesso antecipado", "All initiatives": "Todas as iniciativas", "Three so far": "Três até agora", "Models": "Modelos", "Omni-modal PT-BR compliance & PII guard · 4.5B Apache-2.0": "Guardião omnimodal de conformidade e dados pessoais em PT-BR · 4,5B Apache-2.0", "All models": "Todos os modelos", "Open weights by we unfold": "Pesos abertos da we unfold", "Day": "Dia", "Stay close": "Fique perto", "Plain-text manifesto": "Manifesto em texto puro", "Open intelligence · Open economy · weunfold.ai · Manifesto": "Inteligência aberta · Economia aberta · weunfold.ai · Manifesto", "· Preview, not launched: proposals and examples are labelled as such": "· Prévia, não lançada: propostas e exemplos estão marcados como tal", "Draft": "Rascunho", "Night": "Noite"}, "aria": {"Main": "Principal", "More": "Mais", "we unfold, home of Open Intelligence": "we unfold, casa da Inteligência Aberta", "Switch between night and day": "Alternar entre noite e dia", "Switch to night": "Mudar para noite", "Switch to day": "Mudar para dia"}, "title": "Zelo: checa cada mensagem antes de ela sair — we unfold", "description": "O Zelo é um modelo pequeno, aberto e gratuito que checa mensagens antes de elas chegarem a clientes: procura dados privados como CPFs e telefones, promessas que a lei proíbe e casos urgentes que precisam de uma pessoa. Teste ao vivo."}, "es": {"text": {"Menu": "Menú", "Manifesto": "Manifiesto", "Initiatives": "Iniciativas", "Free open models, open data · Proposal": "Modelos abiertos gratuitos, datos abiertos · Propuesta", "Open Economy in practice · Early access": "Economía Abierta en la práctica · Acceso anticipado", "All initiatives": "Todas las iniciativas", "Three so far": "Tres hasta ahora", "Models": "Modelos", "Omni-modal PT-BR compliance & PII guard · 4.5B Apache-2.0": "Guardián omnimodal de cumplimiento y datos personales en PT-BR · 4500 M de parámetros · Apache-2.0", "All models": "Todos los modelos", "Open weights by we unfold": "Modelos de pesos abiertos de we unfold", "Day": "Día", "Stay close": "Sigue cerca", "Plain-text manifesto": "Manifiesto en texto plano", "Open intelligence · Open economy · weunfold.ai · Manifesto": "Inteligencia abierta · Economía abierta · weunfold.ai · Manifiesto", "· Preview, not launched: proposals and examples are labelled as such": "· Vista previa, no lanzada: las propuestas y los ejemplos están marcados como tales", "Draft": "Borrador", "Night": "Noche"}, "aria": {"Main": "Principal", "More": "Más", "we unfold, home of Open Intelligence": "we unfold, hogar de la Inteligencia Abierta", "Switch between night and day": "Cambiar entre noche y día", "Switch to night": "Cambiar a noche", "Switch to day": "Cambiar a día"}, "title": "Zelo: revisa cada mensaje antes de que salga — we unfold", "description": "Zelo es un modelo pequeño, abierto y gratuito que revisa los mensajes antes de que lleguen a quien los va a recibir: busca datos privados como CPF y teléfonos, promesas que la ley prohíbe y casos urgentes que necesitan a una persona. Pruébalo en vivo."}}/*shell:end*/;
+  var T = SHELL[l] || null;
+  // Swaps the English words of a stamped block (top bar, footer) for the page's language, as the block is parsed.
+  window.ZeloShell = function (root) {
+    if (!T || !root) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, nodes = [];
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (n) { var t = n.nodeValue.trim(); if (!t) return;
+      if (Object.prototype.hasOwnProperty.call(T.text, t)) n.nodeValue = n.nodeValue.replace(t, T.text[t]);
+      else if (/^Draft \S+$/.test(t) && T.text.Draft) n.nodeValue = n.nodeValue.replace("Draft", T.text.Draft); // the version label, stamped by the build
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[aria-label]"), function (e) { var v = e.getAttribute("aria-label"); if (Object.prototype.hasOwnProperty.call(T.aria, v)) e.setAttribute("aria-label", T.aria[v]); });
+  };
+  // one word of the shell in the page's language (the day/night switch writes its label after load)
+  window.ZeloShell.word = function (en, aria) { var m = T && (aria ? T.aria : T.text); return m && Object.prototype.hasOwnProperty.call(m, en) ? m[en] : en; };
+  if (T) { document.title = T.title; var m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", T.description); }
+})();
 </script>
 <script>
 // Night or day before first paint: shared with the landing and bench via wu-mode
@@ -209,86 +242,116 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
     </nav>
   </header>
   <!-- /build:header -->
+  <script>ZeloShell(document.querySelector("[data-topbar]"));</script>
 
   <main>
 
-    <!-- hero: who Zelo is, and Zelo's chat -->
-    <section class="zx-hero" aria-labelledby="zeloTitle">
-      <ol class="crumbs" aria-label="You are here">
-        <li><a href="../../">we unfold</a></li>
-        <li><a href="../">Models</a></li>
-        <li aria-current="page">Zelo</li>
-      </ol>
-      <div class="zx-hero-grid">
-        <div class="zx-intro">
-          <p class="eyebrow">Free and open</p>
-          <h1 id="zeloTitle">Hi, I'm <i>Zelo.</i></h1>
-          <p class="lead zx-mission">I read every message before it goes out, looking for private details, broken promises and urgent cases that need a person.</p>
-          <p class="zx-problem">Companies let AI answer their customers. Those messages carry CPFs, phone numbers and health details, and an AI can promise what the law forbids. I check each one first.</p>
-          <div class="zx-cta"><a class="pill" href="#zelo-chat">Try me live</a><a class="pill ghost" href="#can-do">What I can do</a></div>
-        </div>
+    <!-- hero: who Zelo is, and the catalogue of demos. A picked demo builds itself on the stage (zelo-demos.js; copy in data.json "demos") -->
+    <section class="zx-hero zd" aria-labelledby="zeloTitle">
+      <div class="zx-topline">
+        <ol class="crumbs" aria-label="You are here">
+          <li><a href="../../">we unfold</a></li>
+          <li><a href="../"><span data-l="en">Models</span><span data-l="pt" lang="pt-BR">Modelos</span><span data-l="es" lang="es">Modelos</span></a></li>
+          <li aria-current="page">Zelo</li>
+        </ol>
+        <!-- the language switcher: plain links (?lang=) that also work without JavaScript; the script below remembers the choice -->
+        <nav class="zx-lang" aria-label="Language" data-langs><a href="?lang=en" data-lang-to="en" lang="en" hreflang="en">EN</a><a href="?lang=pt" data-lang-to="pt" lang="pt-BR" hreflang="pt-BR">PT</a><a href="?lang=es" data-lang-to="es" lang="es" hreflang="es">ES</a></nav>
+        <script>
+        (function () {
+          var nav = document.querySelector("[data-langs]"), l = document.documentElement.getAttribute("data-lang");
+          Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) {
+            var to = a.getAttribute("data-lang-to"); if (to === l) a.setAttribute("aria-current", "true");
+            a.addEventListener("click", function () { try { localStorage.setItem("wu-zelo-lang", to); } catch (e) {} });
+          });
+        })();
+        </script>
+      </div>
+      <div class="zd-intro" data-intro>
+        <h1 id="zeloTitle"><span data-l="en">Hi, I'm <i>Zelo.</i></span><span data-l="pt" lang="pt-BR">Oi, eu sou o <i>Zelo.</i></span><span data-l="es" lang="es">Hola, soy <i>Zelo.</i></span></h1>
+        <p class="lead"><span data-l="en">I read every message before it goes out, looking for private details, broken promises and urgent cases that need a person.</span><span data-l="pt" lang="pt-BR">Leio cada mensagem antes de ela sair, procurando dados privados, promessas quebradas e casos urgentes que precisam de uma pessoa.</span><span data-l="es" lang="es">Leo cada mensaje antes de que salga, buscando datos privados, promesas indebidas y casos urgentes que necesitan a una persona.</span></p>
+      </div>
+      <div class="zd-cat" id="demos" data-catalogue>
+        <p class="zd-pick"><span data-l="en">Pick one and watch me work</span><span data-l="pt" lang="pt-BR">Escolha uma e veja como eu trabalho</span><span data-l="es" lang="es">Elige una y mira cómo trabajo</span></p>
+        <div class="zd-rows" data-catalogue-rows></div>
+        <noscript><p><span data-l="en">The demos need JavaScript. The seven-situation workbench is on the <a href="builders/">builders page</a>.</span><span data-l="pt" lang="pt-BR">As demonstrações precisam de JavaScript. A bancada de testes com sete situações está na <a href="builders/">página técnica (em inglês)</a>.</span><span data-l="es" lang="es">Las demostraciones necesitan JavaScript. El banco de pruebas con siete situaciones está en la <a href="builders/">página técnica (en inglés)</a>.</span></p></noscript>
+        <ul class="zd-links">
+          <li><a href="#zelo-chat"><span data-l="en">Or check your own made-up message</span><span data-l="pt" lang="pt-BR">Ou cheque a sua própria mensagem inventada</span><span data-l="es" lang="es">O revisa tu propio mensaje inventado</span></a></li>
+          <li><a href="#can-do"><span data-l="en">How well I do: the numbers</span><span data-l="pt" lang="pt-BR">Como eu me saio: os números</span><span data-l="es" lang="es">Cómo me va: los números</span></a></li>
+          <li><a href="#limits"><span data-l="en">Where I fail: the limits</span><span data-l="pt" lang="pt-BR">Onde eu erro: os limites</span><span data-l="es" lang="es">Dónde fallo: los límites</span></a></li>
+        </ul>
+        <p class="zd-problem"><span data-l="en">Companies let AI answer their customers. Those messages carry CPFs, phone numbers and health details, and an AI can promise what the law forbids. I check each one first. I'm free and open.</span><span data-l="pt" lang="pt-BR">Empresas deixam a IA responder a clientes. Essas mensagens carregam CPFs, telefones e dados de saúde, e uma IA pode prometer o que a lei proíbe. Eu checo cada uma antes. Sou gratuito e aberto.</span><span data-l="es" lang="es">Las empresas dejan que la IA responda a sus clientes. Esos mensajes llevan CPF, teléfonos y datos de salud, y una IA puede prometer lo que la ley prohíbe. Yo reviso cada uno antes. Soy gratuito y abierto.</span></p>
+      </div>
+      <div class="zd-stage" data-stage tabindex="-1" hidden></div>
+    </section>
 
-        <div class="zx-chat" id="zelo-chat" data-live="checking" data-zelo-api="https://api.weunfold.ai/inspect" data-zelo-status="https://api.weunfold.ai/status.json" data-zelo-data="data.json" aria-label="Chat with Zelo">
-          <div class="zc-top">
-            <span class="zc-av" aria-hidden="true">Z</span>
-            <div><b>Zelo</b><span class="zc-status" data-status role="status">Connecting…</span></div>
-          </div>
-          <ol class="zc-log" data-log aria-live="polite" aria-label="Conversation with Zelo">
-            <li class="zc-msg zc-zelo">
-              <p>Paste any message and I'll check it live, the way I would before it reaches a customer. Or tap an example below.</p>
-            </li>
-          </ol>
-          <div class="zc-chips" data-chips role="group" aria-label="Suggestions and examples"></div>
-          <form class="zc-compose" data-form>
-            <label class="sr-only" for="zeloMsg">A message for Zelo to check</label>
-            <textarea id="zeloMsg" rows="1" maxlength="1200" placeholder="Paste a message to check…" autocomplete="off" aria-describedby="zeloNotice" data-input></textarea>
-            <button type="submit" class="zc-send" aria-label="Check with Zelo" data-send>→</button>
-          </form>
-          <p class="zc-notice" id="zeloNotice">Messages sent here may be saved and used to improve our open models. Use made-up data only, never real personal details.</p>
+    <!-- the free-text check: any made-up message, checked live (zelo-home.js). #zelo-chat also carries the endpoint addresses every script reads. -->
+    <section class="zx-own" aria-labelledby="ownTitle">
+      <div class="sec-head">
+        <p class="eyebrow"><span data-l="en">Your turn</span><span data-l="pt" lang="pt-BR">Sua vez</span><span data-l="es" lang="es">Tu turno</span></p>
+        <h2 id="ownTitle"><span data-l="en">Your message, <i>checked live.</i></span><span data-l="pt" lang="pt-BR">Sua mensagem, <i>checada ao vivo.</i></span><span data-l="es" lang="es">Tu mensaje, <i>revisado en vivo.</i></span></h2>
+      </div>
+      <div class="zx-chat" id="zelo-chat" data-live="checking" data-zelo-api="https://api.weunfold.ai/inspect" data-zelo-status="https://api.weunfold.ai/status.json" data-zelo-data="data.json" aria-label="Chat with Zelo">
+        <div class="zc-top">
+          <span class="zc-av" aria-hidden="true">Z</span>
+          <div><b>Zelo</b><span class="zc-status" data-status role="status"><span data-l="en">Connecting…</span><span data-l="pt" lang="pt-BR">Conectando…</span><span data-l="es" lang="es">Conectando…</span></span></div>
         </div>
+        <ol class="zc-log" data-log aria-live="polite" aria-label="Conversation with Zelo">
+          <li class="zc-msg zc-zelo">
+            <p><span data-l="en">Paste any message and I'll check it live, the way I would before it reaches a customer. Or tap an example below.</span><span data-l="pt" lang="pt-BR">Cole qualquer mensagem e eu checo ao vivo, do jeito que eu faria antes de ela chegar a um cliente. Ou toque num exemplo abaixo.</span><span data-l="es" lang="es">Pega cualquier mensaje y lo reviso en vivo, como lo haría antes de que llegue a quien lo va a recibir. O toca un ejemplo abajo.</span></p>
+          </li>
+        </ol>
+        <div class="zc-chips" data-chips role="group" aria-label="Suggestions and examples"></div>
+        <form class="zc-compose" data-form>
+          <label class="sr-only" for="zeloMsg">A message for Zelo to check</label>
+          <textarea id="zeloMsg" rows="1" maxlength="1200" placeholder="Paste a message to check…" autocomplete="off" aria-describedby="zeloNotice" data-input></textarea>
+          <button type="submit" class="zc-send" aria-label="Check with Zelo" data-send>→</button>
+        </form>
+        <p class="zc-notice" id="zeloNotice"><span data-l="en">Messages sent here may be saved and used to improve our open models. Use made-up data only, never real personal details.</span><span data-l="pt" lang="pt-BR">As mensagens enviadas aqui podem ser salvas e usadas para melhorar nossos modelos abertos. Use só dados inventados, nunca dados pessoais reais.</span><span data-l="es" lang="es">Los mensajes enviados aquí pueden guardarse y usarse para mejorar nuestros modelos abiertos. Usa solo datos inventados, nunca datos personales reales.</span></p>
+        <p class="zc-notice zx-langnote" data-langnote><span data-l="en"></span><span data-l="es" lang="es">Todos mis números se midieron con mensajes de prueba en portugués y en inglés. Mi detección en español aún no se ha medido.</span></p>
       </div>
     </section>
 
     <!-- how it works with an AI agent: a four-stop tour, one live check (zelo-tour.js; copy in data.json "tour") -->
     <section class="zt" id="how-it-works" aria-labelledby="ztTitle" data-tour>
       <div class="sec-head">
-        <p class="eyebrow" data-tour-eyebrow>How it works</p>
-        <h2 id="ztTitle" data-tour-title>How it works with an AI agent</h2>
-        <p data-tour-intro>One made-up conversation in four stops: what an AI agent receives when Zelo reads the message first.</p>
+        <p class="eyebrow" data-tour-eyebrow><span data-l="en">How it works</span><span data-l="pt" lang="pt-BR">Como funciona</span><span data-l="es" lang="es">Cómo funciona</span></p>
+        <h2 id="ztTitle" data-tour-title><span data-l="en">How it works with an AI agent</span><span data-l="pt" lang="pt-BR">Como funciona com um agente de IA</span><span data-l="es" lang="es">Cómo funciona con un agente de IA</span></h2>
+        <p data-tour-intro><span data-l="en">One made-up conversation in four stops: what an AI agent receives when Zelo reads the message first.</span><span data-l="pt" lang="pt-BR">Uma conversa inventada, em quatro passos: o que um agente de IA recebe quando o Zelo lê a mensagem antes.</span><span data-l="es" lang="es">Una conversación inventada, en cuatro pasos: lo que recibe un agente de IA cuando Zelo lee el mensaje primero.</span></p>
       </div>
       <div class="zt-app" data-tour-app hidden></div>
-      <p class="zt-fallback" data-tour-fallback>The tour needs JavaScript. The seven-situation workbench is on the <a href="builders/">builders page</a>.</p>
+      <p class="zt-fallback" data-tour-fallback><span data-l="en">The tour needs JavaScript. The seven-situation workbench is on the <a href="builders/">builders page</a>.</span><span data-l="pt" lang="pt-BR">O tour precisa de JavaScript. A bancada de testes com sete situações está na <a href="builders/">página técnica (em inglês)</a>.</span><span data-l="es" lang="es">El recorrido necesita JavaScript. El banco de pruebas con siete situaciones está en la <a href="builders/">página técnica (en inglés)</a>.</span></p>
     </section>
 
     <!-- what "zelada" means -->
     <section class="zx-zelada" aria-labelledby="zeladaTitle">
-      <h2 id="zeladaTitle"><i>Zelada?</i> One less thing to worry about.</h2>
-      <p class="lead">Zelada is Portuguese for "looked after". Once a message is zelada, Zelo has checked it for private details, rule-breaking promises and urgent cases before a customer sees it, automagically. It catches most, not all: 51 of 63 rule-breaking test messages. Every message gets one of four answers:</p>
+      <h2 id="zeladaTitle"><span data-l="en"><i>Zelada?</i> One less thing to worry about.</span><span data-l="pt" lang="pt-BR"><i>Zelada?</i> Uma preocupação a menos.</span><span data-l="es" lang="es"><i>¿Zelada?</i> Una preocupación menos.</span></h2>
+      <p class="lead"><span data-l="en">Zelada is Portuguese for "looked after". Once a message is zelada, Zelo has checked it for private details, rule-breaking promises and urgent cases before a customer sees it, automagically. It catches most, not all: 51 of 63 rule-breaking test messages. Every message gets one of four answers:</span><span data-l="pt" lang="pt-BR">Quando uma mensagem está zelada, o Zelo já checou se ela tem dados privados, promessas que quebram regras e casos urgentes antes de ela chegar a clientes, automagicamente. Ele pega a maioria, não todas: 51 de 63 mensagens de teste que quebram regras. Cada mensagem recebe uma de quatro respostas:</span><span data-l="es" lang="es">Zelada significa "cuidada" en portugués, donde "mensaje" es femenino. Cuando un mensaje queda "zelada", Zelo ya revisó si tiene datos privados, promesas que rompen reglas y casos urgentes antes de que llegue a quien lo va a recibir, automágicamente. Detecta la mayoría, no todos: 51 de 63 mensajes de prueba que rompen reglas. Cada mensaje recibe una de cuatro respuestas:</span></p>
       <ol class="zx-steps">
-        <li><b>OK</b><span>Nothing found. It goes out as written.</span></li>
-        <li><b>Mask</b><span>Private details are swapped for placeholders.</span></li>
-        <li><b>Block</b><span>A blocked message never leaves.</span></li>
-        <li><b>Escalate</b><span>An escalated case goes to a person.</span></li>
+        <li><b><span data-l="en">OK</span><span data-l="pt" lang="pt-BR">OK</span><span data-l="es" lang="es">OK</span></b><span><span data-l="en">Nothing found. It goes out as written.</span><span data-l="pt" lang="pt-BR">Nada encontrado. Sai como foi escrita.</span><span data-l="es" lang="es">No se encontró nada. Sale tal como fue escrito.</span></span></li>
+        <li><b><span data-l="en">Mask</span><span data-l="pt" lang="pt-BR">Mascarar</span><span data-l="es" lang="es">Enmascarar</span></b><span><span data-l="en">Private details are swapped for placeholders.</span><span data-l="pt" lang="pt-BR">Os dados privados são trocados por etiquetas.</span><span data-l="es" lang="es">Los datos privados se cambian por etiquetas.</span></span></li>
+        <li><b><span data-l="en">Block</span><span data-l="pt" lang="pt-BR">Bloquear</span><span data-l="es" lang="es">Detener</span></b><span><span data-l="en">A blocked message never leaves.</span><span data-l="pt" lang="pt-BR">Uma mensagem bloqueada nunca sai.</span><span data-l="es" lang="es">Un mensaje detenido nunca sale.</span></span></li>
+        <li><b><span data-l="en">Escalate</span><span data-l="pt" lang="pt-BR">Escalar</span><span data-l="es" lang="es">Pasar a una persona</span></b><span><span data-l="en">An escalated case goes to a person.</span><span data-l="pt" lang="pt-BR">Um caso escalado vai para uma pessoa.</span><span data-l="es" lang="es">El caso pasa a una persona.</span></span></li>
       </ol>
     </section>
 
     <!-- the catalogue -->
     <section id="can-do" aria-labelledby="canTitle">
       <div class="sec-head">
-        <p class="eyebrow">What I can do</p>
-        <h2 id="canTitle">Everything Zelo does, <i>and how well.</i></h2>
-        <p>Swipe a row, tap a card to see what it was tested on, then try it live. "Not measured yet" means we haven't tested that on its own, so we don't claim a number.</p>
+        <p class="eyebrow"><span data-l="en">What I can do</span><span data-l="pt" lang="pt-BR">O que eu faço</span><span data-l="es" lang="es">Lo que puedo hacer</span></p>
+        <h2 id="canTitle"><span data-l="en">Everything Zelo does, <i>and how well.</i></span><span data-l="pt" lang="pt-BR">Tudo o que o Zelo faz, <i>e como se sai.</i></span><span data-l="es" lang="es">Todo lo que hace Zelo, <i>y qué tan bien.</i></span></h2>
+        <p><span data-l="en">Swipe a row, tap a card to see what it was tested on, then try it live. "Not measured yet" means we haven't tested that on its own, so we don't claim a number.</span><span data-l="pt" lang="pt-BR">Deslize uma fileira, toque num cartão para ver em que ele foi testado e depois teste ao vivo. "Ainda não medido" quer dizer que não testamos isso em separado, então não damos um número.</span><span data-l="es" lang="es">Desliza una fila, toca una tarjeta para ver con qué se probó y luego pruébalo en vivo. "Aún no medido" significa que no lo probamos por separado, así que no damos un número.</span></p>
       </div>
+      <p class="zx-langnote" data-langnote><span data-l="en"></span><span data-l="es" lang="es">Todos mis números se midieron con mensajes de prueba en portugués y en inglés. Mi detección en español aún no se ha medido.</span></p>
       <div data-rows></div>
-      <noscript><p>The catalogue needs JavaScript. The full scoreboard is on the <a href="builders/#scoreboard">builders page</a>.</p></noscript>
+      <noscript><p><span data-l="en">The catalogue needs JavaScript. The full scoreboard is on the <a href="builders/#scoreboard">builders page</a>.</span><span data-l="pt" lang="pt-BR">O catálogo precisa de JavaScript. O placar completo está na <a href="builders/#scoreboard">página técnica (em inglês)</a>.</span><span data-l="es" lang="es">El catálogo necesita JavaScript. La tabla de resultados completa está en la <a href="builders/#scoreboard">página técnica (en inglés)</a>.</span></p></noscript>
     </section>
 
     <!-- stories -->
     <section id="stories" aria-labelledby="storiesTitle">
       <div class="sec-head">
-        <p class="eyebrow">Stories</p>
-        <h2 id="storiesTitle">What nearly went wrong, <i>and didn't.</i></h2>
-        <p>Illustrative examples: the names, companies and numbers are invented. Each message runs live through Zelo.</p>
+        <p class="eyebrow"><span data-l="en">Stories</span><span data-l="pt" lang="pt-BR">Histórias</span><span data-l="es" lang="es">Historias</span></p>
+        <h2 id="storiesTitle"><span data-l="en">What nearly went wrong, <i>and didn't.</i></span><span data-l="pt" lang="pt-BR">O que quase deu errado, <i>e não deu.</i></span><span data-l="es" lang="es">Lo que casi salió mal, <i>y al final no.</i></span></h2>
+        <p><span data-l="en">Illustrative examples: the names, companies and numbers are invented. Each message runs live through Zelo.</span><span data-l="pt" lang="pt-BR">Exemplos ilustrativos: os nomes, as empresas e os números são inventados. Cada mensagem passa ao vivo pelo Zelo.</span><span data-l="es" lang="es">Ejemplos ilustrativos: los nombres, las empresas y los números son inventados. Cada mensaje pasa en vivo por Zelo.</span></p>
       </div>
       <ul class="zr-track zs-track" data-stories aria-label="Stories"></ul>
     </section>
@@ -296,20 +359,20 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
     <!-- limits -->
     <section id="limits" aria-labelledby="limitsTitle">
       <div class="sec-head">
-        <p class="eyebrow">Honest limits</p>
-        <h2 id="limitsTitle">A guard, <i>not a lawyer or a doctor.</i></h2>
+        <p class="eyebrow"><span data-l="en">Honest limits</span><span data-l="pt" lang="pt-BR">Limites honestos</span><span data-l="es" lang="es">Límites honestos</span></p>
+        <h2 id="limitsTitle"><span data-l="en">A guard, <i>not a lawyer or a doctor.</i></span><span data-l="pt" lang="pt-BR">Um guardião, <i>não um advogado nem um médico.</i></span><span data-l="es" lang="es">Un guardián, <i>no un abogado ni un médico.</i></span></h2>
       </div>
       <ul class="zx-limit-list" data-limits></ul>
-      <p class="zx-more">Every score, every test set and every known weak spot is on the <a href="builders/#limits">builders page</a>.</p>
+      <p class="zx-more"><span data-l="en">Every score, every test set and every known weak spot is on the <a href="builders/#limits">builders page</a>.</span><span data-l="pt" lang="pt-BR">Cada nota, cada conjunto de testes e cada ponto fraco conhecido estão na <a href="builders/#limits">página técnica (em inglês)</a>.</span><span data-l="es" lang="es">Cada puntaje, cada conjunto de pruebas y cada punto débil conocido están en la <a href="builders/#limits">página técnica (en inglés)</a>.</span></p>
     </section>
 
     <!-- builders -->
     <section aria-labelledby="buildTitle">
       <div class="zx-build-card">
-        <p class="eyebrow">For builders</p>
-        <h2 id="buildTitle">Open weights, <i>free to use.</i></h2>
-        <p>Zelo is <code>weunfold/zelo</code>: 4.54B parameters, Apache-2.0, initialized from Maritaca AI's <a href="https://huggingface.co/maritaca-ai/S5-nano" target="_blank" rel="noopener">S5-nano</a>, which is built on <a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener">Qwen3.5-4B</a>. The full scoreboard, the training recipe, the seven-situation workbench with pictures, and how to run it yourself are on the builders page.</p>
-        <p class="zx-links"><a class="pill" href="builders/">Open the builders page</a><a class="pill ghost" href="https://huggingface.co/weunfold/zelo" target="_blank" rel="noopener">Hugging Face ↗</a><a class="pill ghost" href="https://github.com/weunfold/zelo" target="_blank" rel="noopener">GitHub ↗</a></p>
+        <p class="eyebrow"><span data-l="en">For builders</span><span data-l="pt" lang="pt-BR">Para quem desenvolve</span><span data-l="es" lang="es">Para equipos técnicos</span></p>
+        <h2 id="buildTitle"><span data-l="en">Open weights, <i>free to use.</i></span><span data-l="pt" lang="pt-BR">Pesos abertos, <i>livres para usar.</i></span><span data-l="es" lang="es">Modelo de pesos abiertos, <i>de uso libre.</i></span></h2>
+        <p><span data-l="en">Zelo is <code>weunfold/zelo</code>: 4.54B parameters, Apache-2.0, initialized from Maritaca AI's <a href="https://huggingface.co/maritaca-ai/S5-nano" target="_blank" rel="noopener">S5-nano</a>, which is built on <a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener">Qwen3.5-4B</a>. The full scoreboard, the training recipe, the seven-situation workbench with pictures, and how to run it yourself are on the builders page.</span><span data-l="pt" lang="pt-BR">O Zelo é o <code>weunfold/zelo</code>: 4,54 bilhões de parâmetros, Apache-2.0, iniciado a partir do <a href="https://huggingface.co/maritaca-ai/S5-nano" target="_blank" rel="noopener">S5-nano</a> da Maritaca AI, que é construído sobre o <a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener">Qwen3.5-4B</a>. O placar completo, a receita de treino, a bancada de testes com sete situações e imagens, e como rodar por conta própria estão na página técnica.</span><span data-l="es" lang="es">Zelo es <code>weunfold/zelo</code>: 4540 millones de parámetros, Apache-2.0, inicializado a partir de <a href="https://huggingface.co/maritaca-ai/S5-nano" target="_blank" rel="noopener">S5-nano</a> de Maritaca AI, que está construido sobre <a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener">Qwen3.5-4B</a>. La tabla de resultados completa, la receta de entrenamiento, el banco de pruebas con siete situaciones e imágenes, y cómo ejecutarlo por tu cuenta están en la página técnica (en inglés).</span></p>
+        <p class="zx-links"><a class="pill" href="builders/"><span data-l="en">Open the builders page</span><span data-l="pt" lang="pt-BR">Abrir a página técnica (em inglês)</span><span data-l="es" lang="es">Abrir la página técnica (en inglés)</span></a><a class="pill ghost" href="https://huggingface.co/weunfold/zelo" target="_blank" rel="noopener">Hugging Face ↗</a><a class="pill ghost" href="https://github.com/weunfold/zelo" target="_blank" rel="noopener">GitHub ↗</a></p>
       </div>
     </section>
 
@@ -328,6 +391,7 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
     <p class="foot-note">Open intelligence · Open economy · weunfold.ai · Manifesto <span data-build="version">Draft 0.25</span> · Preview, not launched: proposals and examples are labelled as such</p>
   </footer>
   <!-- /build:footer -->
+  <script>ZeloShell(document.querySelector(".site-foot"));</script>
 </div>
 <script data-build="header">
 // The site shell's behaviour, stamped into every page by tools/build.mjs. Edit content/partials/header.js.
@@ -469,8 +533,8 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
   var root = document.documentElement, label = b.querySelector(".ts-t");
   function sync() {
     var n = root.getAttribute("data-mode") === "day" ? "day" : "night";
-    b.setAttribute("data-mode-now", n); if (label) label.textContent = n === "day" ? "Night" : "Day";
-    b.setAttribute("aria-label", n === "day" ? "Switch to night" : "Switch to day");
+    b.setAttribute("data-mode-now", n); if (label) label.textContent = ZeloShell.word(n === "day" ? "Night" : "Day");
+    b.setAttribute("aria-label", ZeloShell.word(n === "day" ? "Switch to night" : "Switch to day", true));
   }
   b.hidden = false; b.classList.add("is-shown"); sync();
   b.addEventListener("click", function () {
@@ -483,7 +547,9 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
   });
 })();
 </script>
+<script src="../../assets/zelo-core.js" defer></script>
 <script src="../../assets/zelo-home.js" defer></script>
+<script src="../../assets/zelo-demos.js" defer></script>
 <script src="../../assets/zelo-tour.js" defer></script>
 </body>
 </html>

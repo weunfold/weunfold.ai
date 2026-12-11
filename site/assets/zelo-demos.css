@@ -1,0 +1,128 @@
+/* /models/zelo/: the demo catalogue (the page's hero) and the stage a picked demo builds itself on (zelo-demos.js).
+   Uses the tokens of sub.css and zelo-home.css; square frames, hairlines, no shadows. Phone first. */
+.zd [hidden] { display: none !important; }
+.zd-intro { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.zd-intro h1 { font-size: clamp(42px, 9vw, 76px); }
+.zd-intro h1 i { color: var(--gold); }
+.zd-intro .lead { max-width: 40ch; }
+
+/* ---------- the catalogue: one demo up front, then rows to swipe ---------- */
+.zd-cat { margin-top: 24px; }
+.zd-pick { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+.zd-rows { min-height: 820px; margin-top: 12px; }
+.zd-cat[data-ready] .zd-rows { min-height: 0; }
+.zd-rowx { margin-top: 30px; }
+.zd-rowx h2 { font-size: 21px; line-height: 1.25; margin-bottom: 11px; }
+.zd-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(64vw, 240px); gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 10px; list-style: none; scrollbar-width: none; }
+.zd-track::-webkit-scrollbar { display: none; }
+.zd-track > li { scroll-snap-align: start; display: flex; min-width: 0; }
+.zd-tile { --fam: var(--gold); width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 11px 11px 10px; text-align: left; text-decoration: none; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; transition: border-color 240ms ease; }
+.zd-tile[data-family="block"] { --fam: var(--no); }
+.zd-tile[data-family="escalate"] { --fam: var(--blue); }
+.zd-tile[data-family="ok"] { --fam: var(--ok); }
+button.zd-tile:hover, a.zd-tile:hover, .zd-tile:focus-visible { border-color: var(--fam); }
+/* the poster: a piece of the made-up message itself, three whole lines */
+.zd-poster { display: block; padding: 2px 0 2px 10px; border-left: 2px solid var(--fam); font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.zd-poster > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 4.5em; overflow-wrap: anywhere; }
+.zd-poster mark.is-short { white-space: nowrap; }
+.zd-poster mark { background: none; color: var(--text); border-bottom: 2px solid color-mix(in oklab, var(--fam) 80%, transparent); }
+.zd-tile-t { font-size: 19px; line-height: 1.22; color: var(--text); min-height: 2.44em; }
+.zd-tile-f { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--text-faint); }
+.zd-tile-go { color: var(--fam); white-space: nowrap; }
+button.zd-tile .zd-tile-go::before, a.zd-tile .zd-tile-go::before { content: "▸"; margin-right: 7px; }
+.zd-tile.is-soon { cursor: default; border-style: dashed; }
+.zd-tile.is-soon .zd-tile-t { opacity: 0.8; font-size: 17px; }
+.zd-tile.is-soon .zd-tile-go { color: var(--text-faint); }
+/* the first demo, full width: the whole message, one clear thing to tap */
+.zd-feature { gap: 12px; padding: 13px 13px 12px; border-color: color-mix(in oklab, var(--gold) 45%, var(--line)); max-width: 620px; }
+.zd-feature .zd-poster { font-size: 13px; padding-left: 12px; }
+.zd-feature .zd-poster > span { -webkit-line-clamp: 5; height: 7.5em; }
+.zd-feature .zd-tile-t { font-size: 26px; line-height: 1.15; min-height: 0; }
+.zd-feature .zd-tile-f { align-items: center; font-size: 12px; }
+.zd-feature .zd-tile-go { font-size: 13px; }
+.zd-links { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 620px; }
+.zd-links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 18px; line-height: 1.3; }
+.zd-links a::after { content: "↓"; color: var(--gold); font-family: var(--font-mono); }
+.zd-links a:hover, .zd-links a:focus-visible { color: var(--gold); }
+.zd-problem { margin-top: 26px; max-width: 56ch; font-size: 17px; }
+@media (min-width: 980px) { .zd-track { grid-auto-columns: 252px; margin: 0; padding-inline: 0; } }
+
+/* ---------- the stage: one demo, built piece by piece from its stream ---------- */
+/* focused by script when a demo opens or a check ends: no ring around the whole block */
+.zd-stage[tabindex]:focus-visible, .zd-msg[tabindex]:focus-visible { outline: none; }
+.zd-stage { margin-top: 8px; max-width: 720px; min-height: calc(100svh - 150px); outline: none; }
+.zd-bar { display: flex; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.zd-back { min-height: 46px; padding: 0 14px 0 0; border: 0; background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; cursor: pointer; }
+.zd-back:hover, .zd-back:focus-visible { color: var(--gold); }
+.zd-view > .jr-stack { gap: 22px; }
+.zd-view p { margin: 0; }
+.zd-view [data-el] { animation: zd-in 460ms var(--ease) both; }
+@keyframes zd-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.zd-scene { display: flex; flex-direction: column; gap: 12px; }
+.zd-scene h2 { font-size: clamp(32px, 8vw, 46px); line-height: 1.1; }
+.zd-lead, .zd-view .jr-lead { font-size: 18.5px; line-height: 1.5; color: var(--text); max-width: 54ch; }
+
+/* the made-up message, and the box for the visitor's own made-up text (same type, so nothing jumps) */
+.zd-message { display: flex; flex-direction: column; gap: 8px; min-width: 0; scroll-margin-top: calc(var(--topbar-h, 73px) + 12px); }
+.zd-msg, .zd-input { width: 100%; box-sizing: border-box; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 0; padding: 13px 14px; font-family: var(--font-mono); font-size: 16px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
+.zd-msg { outline: none; }
+/* found in the message: underlined where it stands. Swapped on the way out: a filled tag. */
+.zd-msg mark { background: none; color: var(--text); border-bottom: 2px solid var(--gold); animation: zd-mark 480ms ease both; animation-delay: calc(var(--i, 0) * 140ms); }
+@keyframes zd-mark { from { border-bottom-color: transparent; } }
+.zd-msg.is-out mark { border-bottom: 0; padding: 1px 3px; margin: 0 -3px; background: color-mix(in oklab, var(--gold) 28%, transparent); animation-name: zd-chip; animation-delay: calc(var(--i, 0) * 90ms); }
+/* the label is readable from the first frame; only its fill arrives */
+@keyframes zd-chip { from { background-color: transparent; } }
+:root[data-mode="day"] .zd-msg.is-out mark { background: color-mix(in oklab, var(--gold) 18%, transparent); }
+.zd-msg mark.is-known { white-space: nowrap; }
+.zd-input { display: block; min-height: 9em; resize: none; overflow: hidden; }
+.zd-input:focus { outline: none; border-color: var(--gold); }
+/* the message as it was typed, or as it goes out */
+.zd-switch { display: inline-flex; align-self: flex-start; border: 1px solid var(--line); }
+.zd-switch button { min-height: 42px; padding: 0 14px; border: 0; background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.03em; cursor: pointer; }
+.zd-switch button + button { border-left: 1px solid var(--line); }
+.zd-switch button[aria-pressed="true"] { background: color-mix(in oklab, var(--gold) 14%, transparent); color: var(--text); }
+.zd-label { font-size: 13.5px; line-height: 1.45; font-style: italic; color: var(--text-faint); }
+.zd-form { display: flex; flex-direction: column; gap: 10px; }
+.zd-notice { font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+.zd-row, .zd-next { display: flex; flex-wrap: wrap; gap: 10px; }
+.zd .pill { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: normal; text-align: center; max-width: 100%; }
+
+/* the check: Zelo's answer (the same card as the chat, with fewer frames), or a label that says what is shown instead */
+.zd-check { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 28px; }
+.zd-check .vc-say { font-size: 18.5px !important; }
+.zd-check .vc-more summary { border: 0; padding: 0; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.zd-check .vc-more summary::after { content: none; }
+.zd-badge { align-self: flex-start; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.45; letter-spacing: 0.02em; padding: 6px 10px; border: 1px dashed var(--line); color: var(--text-muted); max-width: 100%; }
+.zd-badge.zd-nothing { border-color: var(--no); }
+
+/* a written example (never a live answer): its label, the text, a fine line saying where its number comes from */
+.zd-example { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-left: 14px; border-left: 2px solid var(--line); }
+.zd-example .zd-msg { font-size: 15px; }
+.zd-fine { font-size: 14.5px; line-height: 1.55; color: var(--text-muted); max-width: 60ch; }
+/* the picture demo: a made-up picture drawn here, the question, the answer word for word */
+.zd-picture { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* the picture is 640 x 260 as the model gets it; the blank strip under its last line is not shown */
+.zd-canvas-box { max-width: 480px; aspect-ratio: 640 / 184; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.zd-canvas { display: block; width: 100%; height: auto; }
+.zd-asked { font-size: 15.5px; line-height: 1.5; color: var(--text-muted); }
+.zd-k { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+.zd-answer { border-left: 2px solid var(--gold); }
+.zd-live { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted); }
+.zd-langnote { color: var(--text-muted); }
+p.zd-langnote { padding-left: 10px; border-left: 2px solid var(--gold); }
+.zd-langline { font-size: 13.5px; line-height: 1.5; }
+
+/* the measured line with the weak-spot link, and the way back */
+.zd-proof { font-size: 14.5px; line-height: 1.55; color: var(--text-muted); max-width: 60ch; }
+.zd-proof a { display: block; width: fit-content; min-height: 44px; line-height: 44px; color: var(--text); text-underline-offset: 3px; }
+.zd-next { align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 16px; }
+.zd-back2 { padding: 0 14px 0 0; }
+
+@media (max-width: 360px) {
+  .zd-track { grid-auto-columns: min(72vw, 240px); }
+  .zd-feature .zd-tile-t { font-size: 24px; }
+  .zd-msg, .zd-input { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zd-view [data-el], .zd-msg mark { animation: none; }
+}
