@@ -1,0 +1,7 @@
+{"op":"add","path":"/root","value":"demo"}
+{"op":"add","path":"/elements/demo","value":{"type":"Stack","props":{},"children":["scene","pic","seen","proof","next"]}}
+{"op":"add","path":"/elements/scene","value":{"type":"Scene","props":{"title":"title","lead":"scene"}}}
+{"op":"add","path":"/elements/pic","value":{"type":"Picture","props":{"sample":"picture"}}}
+{"op":"add","path":"/elements/seen","value":{"type":"Text","props":{"copy":"seen","tone":"lead"},"visible":{"$state":"/zelo/pic/done"}}}
+{"op":"add","path":"/elements/proof","value":{"type":"Proof","props":{"card":"pic-private","copy":"measured"},"visible":{"$state":"/zelo/pic/done"}}}
+{"op":"add","path":"/elements/next","value":{"type":"Next","props":{"more":"picture"},"visible":{"$state":"/zelo/pic/done"}}}
