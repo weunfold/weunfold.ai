@@ -10,6 +10,17 @@ Every figure on the site carries its state: Proposal, Example, Not measured yet,
 - [Manifesto and charter (plain page)](manifesto.html): the same text as an accessible HTML page with a contents list.
 - [Everything in one file](llms-full.txt): the manifesto and charter in a single Markdown file.
 
+## Models and benchmarks
+
+- [Zelo](models/zelo/): model overview and [builder guide](models/zelo/builders/).
+- [Unfold Bench](bench/): benchmark results and [source data](https://github.com/weunfold/unfold-bench).
+
+## Related projects
+
+- [Namastex Labs](https://namastex.ai/)
+- [Automagik](https://automagik.si/llms.txt)
+- [Workit](https://workit.automagik.si/)
+
 ## Optional
 
 - [The experience](./): the scroll-driven page. It needs WebGL. Its scenes quote the manifesto and add an Open Economy preview that is not in the files above.

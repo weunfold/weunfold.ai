@@ -197,7 +197,7 @@ ${article}
 </html>
 `;
 
-// ---- render: llms.txt / llms-full.txt (llmstxt.org format; relative links only until weunfold.ai is verified) ----
+// ---- render: llms.txt / llms-full.txt (llmstxt.org format) ----
 const llms = `# we unfold — Open Intelligence
 
 > Home of the Open Intelligence movement and its economic dimension, Open Economy. This is a preview: the manifesto is ${meta.version} (${meta.date}), proposed for review, and nothing here has been launched or approved.
@@ -209,6 +209,17 @@ Every figure on the site carries its state: Proposal, Example, Not measured yet,
 - [Manifesto and charter (Markdown)](manifesto.md): the full text, ${meta.version}. SHA-256 \`${sha}\`, not anchored yet.
 - [Manifesto and charter (plain page)](manifesto.html): the same text as an accessible HTML page with a contents list.
 - [Everything in one file](llms-full.txt): the manifesto and charter in a single Markdown file.
+
+## Models and benchmarks
+
+- [Zelo](models/zelo/): model overview and [builder guide](models/zelo/builders/).
+- [Unfold Bench](bench/): benchmark results and [source data](https://github.com/weunfold/unfold-bench).
+
+## Related projects
+
+- [Namastex Labs](https://namastex.ai/)
+- [Automagik](https://automagik.si/llms.txt)
+- [Workit](https://workit.automagik.si/)
 
 ## Optional
 
