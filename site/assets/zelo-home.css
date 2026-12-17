@@ -195,9 +195,9 @@ main section.zx-hero { padding-block: 0 34px; }
   .zc-wait::before, .zx-sheet[open] { animation: none; }
 }
 /* long labels in pt-BR and es: a pill may take two lines instead of pushing the page sideways */
-.zx-links .pill { white-space: normal; text-align: center; max-width: 100%; }
+.zx-links .pill, .zx-sheet-actions .pill { white-space: normal; text-align: center; max-width: 100%; }
 /* the top bar's words are longer in pt-BR and es ("Fique por perto", "Mantente cerca"): tighter on a narrow phone, this page only */
 @media (max-width: 400px) {
-  :root[data-lang="pt"] .topbar .nav-links, :root[data-lang="es"] .topbar .nav-links { gap: 12px; letter-spacing: 0.08em; }
+  :root[data-lang="pt"] .topbar .nav-links, :root[data-lang="es"] .topbar .nav-links { gap: 10px; letter-spacing: 0.08em; }
   :root[data-lang="pt"] .topbar .nav-links .pill, :root[data-lang="es"] .topbar .nav-links .pill { padding: 10px 12px; letter-spacing: 0.06em; }
 }

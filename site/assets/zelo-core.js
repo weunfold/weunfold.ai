@@ -322,7 +322,7 @@
   // belongs to this page: it holds what the live checks really answered.
   var BAD = ["__proto__", "constructor", "prototype"];
   function applyPatch(spec, p) {
-    if (!p || typeof p !== "object" || typeof p.path !== "string" || ["add", "replace", "remove"].indexOf(p.op) < 0) return false;
+    if (!p || typeof p !== "object" || typeof p.path !== "string" || p.path.charAt(0) !== "/" || ["add", "replace", "remove"].indexOf(p.op) < 0) return false;
     var seg = p.path.split("/").slice(1).map(function (s) { return s.replace(/~1/g, "/").replace(/~0/g, "~"); });
     if (!seg.length || seg.length > 8 || seg.some(function (s) { return BAD.indexOf(s) >= 0; })) return false;
     if (p.op !== "remove" && p.value === undefined) return false;

@@ -18,6 +18,11 @@
   var FINE = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
   var D = null, P = null, live = null, busy = false, storyAt = 0;
 
+  function findCard(id) {
+    for (var r = 0; D && r < D.rows.length; r++) for (var c = 0; c < D.rows[r].cards.length; c++) if (D.rows[r].cards[c].id === id) return { card: D.rows[r].cards[c], row: D.rows[r] };
+    return null;
+  }
+  function findStory(id) { for (var i = 0; D && i < D.stories.length; i++) if (D.stories[i].id === id) return D.stories[i]; return null; }
   Z.COMPONENTS.Capability = function (p) { var f = findCard(p.id); return f ? capCard(f.card, f.row) : null; };
   Z.COMPONENTS.Rows = function () {
     if (!D) return null; var ul = h("ul", "zr-track");

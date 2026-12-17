@@ -230,6 +230,8 @@
     var was = open; if (!was) return;
     if (was.timer) clearTimeout(was.timer);
     open = null; stage.hidden = true; stage.textContent = ""; stage.removeAttribute("data-state"); cat.hidden = false; if (intro) intro.hidden = false;
+    var target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target) { target.scrollIntoView({ behavior: "auto", block: "start" }); return; }
     var tile = cat.querySelector('[data-demo="' + was.id + '"]');
     window.scrollTo(0, 0);
     if (!tile) return;

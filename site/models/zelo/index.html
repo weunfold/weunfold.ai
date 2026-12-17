@@ -261,7 +261,7 @@ body:not([data-section]) .topbar { --nav-gold: color-mix(in oklab, #d9b45a, #6c4
           var nav = document.querySelector("[data-langs]"), l = document.documentElement.getAttribute("data-lang");
           Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) {
             var to = a.getAttribute("data-lang-to"); if (to === l) a.setAttribute("aria-current", "true");
-            a.addEventListener("click", function () { try { localStorage.setItem("wu-zelo-lang", to); } catch (e) {} });
+            a.addEventListener("click", function () { try { localStorage.setItem("wu-zelo-lang", to); } catch (e) {} if (location.hash) a.href = "?lang=" + to + location.hash; });
           });
         })();
         </script>
