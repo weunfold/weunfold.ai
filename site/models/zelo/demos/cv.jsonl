@@ -1,0 +1,12 @@
+{"op":"add","path":"/root","value":"demo"}
+{"op":"add","path":"/elements/demo","value":{"type":"Stack","props":{},"children":["scene","msg","check","without","none","stopped","handed","proof","weak","next"]}}
+{"op":"add","path":"/elements/scene","value":{"type":"Scene","props":{"title":"title","lead":"scene"}}}
+{"op":"add","path":"/elements/msg","value":{"type":"Message","props":{"sample":"cv"}}}
+{"op":"add","path":"/elements/check","value":{"type":"Check","props":{"message":"msg"}}}
+{"op":"add","path":"/elements/without","value":{"type":"Text","props":{"copy":"without","tone":"lead"},"visible":{"$state":"/zelo/check/path","eq":"mask"}}}
+{"op":"add","path":"/elements/none","value":{"type":"Text","props":{"copy":"offNone","tone":"lead"},"visible":{"$or":[{"$state":"/zelo/check/path","eq":"ok"},{"$state":"/zelo/check/path","eq":"masknone"}]}}}
+{"op":"add","path":"/elements/stopped","value":{"type":"Text","props":{"copy":"blocked","tone":"lead"},"visible":{"$state":"/zelo/check/path","eq":"block"}}}
+{"op":"add","path":"/elements/handed","value":{"type":"Text","props":{"copy":"escalated","tone":"lead"},"visible":{"$state":"/zelo/check/path","eq":"escalate"}}}
+{"op":"add","path":"/elements/proof","value":{"type":"Proof","props":{"copy":"unmeasured"},"visible":{"$state":"/zelo/check/path","eq":"mask"}}}
+{"op":"add","path":"/elements/weak","value":{"type":"Weak","props":{},"visible":{"$or":[{"$state":"/zelo/check/path","eq":"masknone"},{"$state":"/zelo/check/path","eq":"ok"},{"$state":"/zelo/check/path","eq":"block"},{"$state":"/zelo/check/path","eq":"escalate"}]}}}
+{"op":"add","path":"/elements/next","value":{"type":"Next","props":{"message":"msg"},"visible":{"$state":"/zelo/check/done"}}}
